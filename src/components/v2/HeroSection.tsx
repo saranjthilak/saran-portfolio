@@ -1,511 +1,442 @@
 "use client";
 
-import { motion, useSpring, useTransform, useMotionValue } from "framer-motion";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState, useCallback } from "react";
-import FadeIn from "./FadeIn";
+import { motion, AnimatePresence } from "framer-motion";
+import { Download, ArrowDown, Linkedin, Github, X, Menu } from "lucide-react";
+import { useState, useEffect } from "react";
 
-/* ─── Nav links ──────────────────────────────────────────── */
+/* ─── Nav Data ───────────────────────────────────────────── */
 const navLinks = [
-  { label: "ABOUT", href: "#about" },
-  { label: "IMPACT", href: "#achievements" },
-  { label: "SKILLS", href: "#skills" },
-  { label: "PROJECTS", href: "#projects" },
-  { label: "CONTACT", href: "#contact" },
+  { label: "Home",       number: "01", href: "#top" },
+  { label: "About",      number: "02", href: "#about" },
+  { label: "Skills",     number: "03", href: "#skills" },
+  { label: "Projects",   number: "04", href: "#projects" },
+  { label: "Experience", number: "05", href: "#experience" },
+  { label: "Contact",    number: "06", href: "#contact" },
 ];
 
-/* ─── Particle Network Canvas ────────────────────────────── */
-const ParticleNetwork = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animRef = useRef<number>(0);
-  const mouseRef = useRef({ x: -1000, y: -1000 });
+/* ─── Orb gradient (shared) ─────────────────────────────── */
+const ORB_GRADIENT =
+  "radial-gradient(circle at 32% 30%, #ffb25c 0%, #ff5c9a 40%, #6b4dff 78%, #1b0f5c 100%)";
 
+/* ─── Fade-up animation variant ─────────────────────────── */
+const fadeUp = (delay = 0) => ({
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.75, delay, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
+  },
+});
+
+/* ─── Navigation ─────────────────────────────────────────── */
+const Nav = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState("#top");
+
+  // Close overlay on Escape
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = (canvas.width = canvas.offsetWidth);
-    let height = (canvas.height = canvas.offsetHeight);
-
-    const PARTICLE_COUNT = 60;
-    const CONNECTION_DIST = 150;
-    const MOUSE_DIST = 200;
-
-    interface Particle {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      radius: number;
-      baseAlpha: number;
-    }
-
-    const particles: Particle[] = Array.from({ length: PARTICLE_COUNT }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      radius: Math.random() * 1.5 + 0.5,
-      baseAlpha: Math.random() * 0.4 + 0.1,
-    }));
-
-    const handleResize = () => {
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
-
-    window.addEventListener("resize", handleResize);
-    canvas.addEventListener("mousemove", handleMouseMove);
-
-    const accentRGB = { r: 255, g: 61, b: 0 }; // #ff3d00 flame
-
-    const animate = () => {
-      ctx.clearRect(0, 0, width, height);
-      const mouse = mouseRef.current;
-
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-
-        const dxm = p.x - mouse.x;
-        const dym = p.y - mouse.y;
-        const distMouse = Math.sqrt(dxm * dxm + dym * dym);
-        if (distMouse < MOUSE_DIST) {
-          const force = (1 - distMouse / MOUSE_DIST) * 0.02;
-          p.vx += dxm * force;
-          p.vy += dym * force;
-        }
-
-        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-        if (speed > 1.5) {
-          p.vx *= 0.98;
-          p.vy *= 0.98;
-        }
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${accentRGB.r}, ${accentRGB.g}, ${accentRGB.b}, ${p.baseAlpha})`;
-        ctx.fill();
-      }
-
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < CONNECTION_DIST) {
-            const alpha = (1 - dist / CONNECTION_DIST) * 0.12;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(${accentRGB.r}, ${accentRGB.g}, ${accentRGB.b}, ${alpha})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        }
-      }
-
-      animRef.current = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      cancelAnimationFrame(animRef.current);
-      window.removeEventListener("resize", handleResize);
-      canvas.removeEventListener("mousemove", handleMouseMove);
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-auto z-0"
-      style={{ opacity: 0.5 }}
-    />
-  );
-};
-
-/* ─── Logo ───────────────────────────────────────────────── */
-const Logo = (props: { className?: string }) => (
-  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={props.className}>
-    <path d="M14 1.6 20.3 8 14 14.4 7.7 8 14 1.6Z" fill="#ff6a00" />
-    <path d="M6.4 9.3 12.7 15.7 6.4 22.1 0.1 15.7 6.4 9.3Z" fill="#ff3d00" />
-    <path d="M21.6 9.3 27.9 15.7 21.6 22.1 15.3 15.7 21.6 9.3Z" fill="#ff9a2e" />
-  </svg>
-);
-
-/* ─── Animated Heading (Fluxora: 4-line display, serif italic accent) ─── */
-const AnimatedHeading = () => {
-  return (
-    <motion.h1
-      className="text-5xl md:text-[3.5rem] lg:text-[4rem] font-black leading-[0.92] tracking-tighter mb-6 text-white"
-      initial={{ opacity: 0, y: 22 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.95, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <span className="block">I build AI systems</span>
-      <span className="block">that hold up</span>
-      <span className="block font-serif italic text-[hsl(var(--fluxora-flame))]">in production.</span>
-    </motion.h1>
-  );
-};
-
-/* ─── 3D Tilt ID Card ────────────────────────────────────── */
-const IDCard = () => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springConfig = { stiffness: 150, damping: 20 };
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [8, -8]), springConfig);
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-8, 8]), springConfig);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(x);
-    mouseY.set(y);
-  }, [mouseX, mouseY]);
-
-  const handleMouseLeave = useCallback(() => {
-    mouseX.set(0);
-    mouseY.set(0);
-  }, [mouseX, mouseY]);
-
-  return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-        perspective: 1000,
-      }}
-      initial={{ opacity: 0, scale: 0.85, rotate: 5 }}
-      animate={{ opacity: 1, scale: 1, rotate: 3 }}
-      transition={{ duration: 0.9, delay: 0.36, ease: [0.25, 0.1, 0.25, 1] }}
-      whileHover={{ rotate: 0 }}
-      className="relative z-10 w-[300px] h-[420px] bg-[hsl(var(--fluxora-ground-deep))/80] backdrop-blur-sm border border-white/15 overflow-hidden shadow-2xl shadow-black/80 cursor-pointer group rounded-2xl"
-    >
-      {/* Holographic shimmer overlay */}
-      <div className="absolute inset-0 z-30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-        style={{
-          background: "linear-gradient(105deg, transparent 20%, rgba(255,61,0,0.06) 35%, rgba(255,138,31,0.12) 45%, rgba(255,61,0,0.06) 55%, transparent 70%)",
-          mixBlendMode: "screen",
-        }}
-      />
-
-      {/* Subtle scanning line animation on hover */}
-      <motion.div
-        className="absolute left-0 right-0 h-[1px] z-30 pointer-events-none opacity-0 group-hover:opacity-60 transition-opacity duration-500"
-        style={{
-          background: "linear-gradient(90deg, transparent, hsl(17 100% 50% / 0.45), transparent)",
-        }}
-        animate={{ top: ["-5%", "105%"] }}
-        transition={{ duration: 3.5, repeat: Infinity, repeatDelay: 2, ease: "linear" }}
-      />
-
-      {/* Card Header Hole */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 w-16 h-3 bg-[hsl(var(--fluxora-ground-deep))] rounded-full border border-white/10 z-20 shadow-inner" />
-
-      {/* ID Portrait */}
-      <div className="absolute inset-0 p-3 pb-24">
-        <div className="w-full h-full bg-[hsl(var(--fluxora-ground-deep))] rounded-2xl overflow-hidden relative">
-          <img
-            src="/images/profile.png"
-            alt="Saran Portrait"
-            className="w-full h-full object-cover opacity-80 group-hover:opacity-95 transition-opacity duration-500"
-            draggable={false}
-          />
-          <div className="absolute inset-0 border border-[hsl(var(--fluxora-flame))]/30 rounded-2xl pointer-events-none" />
-        </div>
-      </div>
-
-      {/* Card Bottom Details */}
-      <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-[hsl(var(--fluxora-ground-deep))] via-[hsl(var(--fluxora-ground-deep))]/95 to-transparent flex flex-col justify-end p-6">
-        <div className="flex items-center gap-2 mb-1">
-          <div className="w-2 h-2 rounded-full bg-[hsl(var(--fluxora-flame-lit))] animate-pulse shadow-[0_0_8px_rgba(255,138,31,0.7)]" />
-          <span className="text-[10px] font-mono uppercase tracking-widest text-amber-200">Available for hire</span>
-        </div>
-        <h3 className="text-[1.35rem] font-black tracking-tighter text-white leading-tight">Saran Jaya Thilak</h3>
-        <p className="text-[hsl(var(--fluxora-flame-lit))] text-xs uppercase tracking-widest font-semibold mt-1">Data Engineer &amp; GenAI Specialist</p>
-
-        <div className="w-full h-6 mt-4 flex gap-[2px] opacity-40">
-          <div className="w-1 h-full bg-white"></div>
-          <div className="w-[6px] h-full bg-white"></div>
-          <div className="w-1 h-full bg-white"></div>
-          <div className="w-[10px] h-full bg-white"></div>
-          <div className="w-1 h-full bg-white"></div>
-          <div className="w-[2px] h-full bg-white"></div>
-          <div className="w-[12px] h-full bg-white"></div>
-          <div className="w-[5px] h-full bg-white"></div>
-          <div className="w-1 h-full bg-white"></div>
-          <div className="w-[8px] h-full bg-white"></div>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-/* ─── Scroll Indicator ───────────────────────────────────── */
-const ScrollIndicator = () => (
-  <motion.div
-    className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2"
-    initial={{ opacity: 0, y: -10 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: 2, duration: 0.8 }}
-  >
-    <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-white/50">Scroll</span>
-    <motion.div
-      animate={{ y: [0, 6, 0] }}
-      transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-    >
-      <ChevronDown className="w-4 h-4 text-white/50" />
-    </motion.div>
-  </motion.div>
-);
-
-/* ─── Availability Badge ─────────────────────────────────── */
-const AvailabilityBadge = () => (
-  <motion.div
-    className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-[hsl(var(--fluxora-flame-lit))]/45 bg-[hsl(var(--fluxora-flame-lit))]/15"
-    initial={{ opacity: 0, scale: 0.8 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ delay: 1.2, duration: 0.5 }}
-  >
-    <div className="relative">
-      <div className="w-2 h-2 rounded-full bg-[hsl(var(--fluxora-flame-lit))]" />
-      <div className="absolute inset-0 w-2 h-2 rounded-full bg-[hsl(var(--fluxora-flame-lit))] animate-ping" />
-    </div>
-    <span className="text-[11px] font-mono uppercase tracking-wider text-amber-100">
-      Available
-    </span>
-  </motion.div>
-);
-
-/* ─── Main Hero Section ──────────────────────────────────── */
-const HeroSection = () => {
-  const [mounted, setMounted] = useState(false);
-  const [ready, setReady] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
+  // Lock body scroll when overlay open
   useEffect(() => {
-    setMounted(true);
-
-    const video = videoRef.current;
-    if (!video) return;
-    const play = video.play();
-    if (play?.catch) play.catch(() => {});
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.pause();
-      setReady(true);
-    }
-  }, []);
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
 
   return (
-    <div className="relative min-h-screen overflow-hidden text-white font-sans bg-[#060606] selection:bg-[#0000ee] selection:text-white">
-      {/* Agencia-style Luxury-Brutalist Background */}
-      <div className="absolute inset-0 z-[-2] overflow-hidden">
-        {/* Centered video background with 75% brightness */}
-        <video
-          ref={videoRef}
-          className={`w-full h-full object-cover object-position-[68%_center] hero__video ${ready ? "is-ready" : ""}`}
-          style={{ filter: "brightness(0.75)" }}
-          src="/hero-loop.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          onCanPlay={() => setReady(true)}
-        />
-        
-        {/* Spotlight effect: radial gradient from top center */}
-        <div 
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: "radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.1) 0%, transparent 70%)",
-          }}
-        />
-
-        {/* Ambient bottom & edge scrim blending to #060606 */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(6, 6, 6, 0.2) 0%, rgba(6, 6, 6, 0) 30%, rgba(6, 6, 6, 0.75) 80%, #060606 100%)," +
-              "linear-gradient(90deg, rgba(6, 6, 6, 0.7) 0%, transparent 35%, transparent 65%, rgba(6, 6, 6, 0.7) 100%)",
-          }}
-        />
-      </div>
-
-      {/* Blueprint dotted grid background */}
-      <div className="blueprint-dots absolute inset-0 pointer-events-none opacity-[0.04]" />
-
-      {/* Particle network — interactive flame particles */}
-      <ParticleNetwork />
-
-      {/* Navbar */}
-      <nav className="fixed top-0 w-full z-50 bg-[hsl(var(--fluxora-ground-deep))]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-6 md:px-12 h-24">
-        <motion.a
-          href="#home"
-          className="inline-flex items-center text-2xl font-black tracking-tighter"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
+    <>
+      {/* Fixed bar */}
+      <nav
+        className="fixed top-0 left-0 right-0 h-20 z-50 flex items-center justify-between px-5 sm:px-8 lg:px-12"
+        style={{
+          background: "rgba(6,6,8,0.80)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          borderBottom: "1px solid rgba(255,255,255,0.07)",
+        }}
+      >
+        {/* Brand */}
+        <a
+          href="#top"
+          className="flex items-center gap-2.5 select-none"
+          aria-label="Saran Jaya Thilak — home"
         >
-          <Logo className="w-6 h-6 mr-2 shrink-0" />
-          <span>SARAN<span className="text-[hsl(var(--fluxora-flame-lit))]">.</span></span>
-        </motion.a>
+          <div
+            className="w-7 h-7 rounded-full shrink-0"
+            style={{ background: ORB_GRADIENT }}
+            aria-hidden="true"
+          />
+          <span
+            className="text-sm font-medium text-[#f2efe9] leading-none"
+            style={{ fontFamily: "var(--font-space-grotesk, sans-serif)" }}
+          >
+            Saran
+          </span>
+          <span
+            className="text-[18px] text-[#f2efe9]/70 leading-none italic"
+            style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)" }}
+          >
+            Jaya Thilak
+          </span>
+        </a>
 
-        <div className="hidden md:flex items-center gap-3">
-          <div className="px-3 py-1 border border-white/10 rounded-full bg-[rgba(28,10,2,0.34)] backdrop-blur-sm flex items-center gap-2">
-            {navLinks.map((link, i) => (
-              <motion.a
-                key={link.label}
-                href={link.href}
-                className="text-xs font-semibold uppercase text-white/80 hover:text-white transition-colors px-3 py-1.5 rounded-md hover:bg-white/10"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + i * 0.08, duration: 0.4 }}
-              >
-                {link.label}
-              </motion.a>
-            ))}
-          </div>
+        {/* Desktop pill nav */}
+        <div
+          className="hidden lg:flex items-center gap-0.5 px-2 py-1.5 rounded-full"
+          style={{
+            border: "1px solid rgba(255,255,255,0.15)",
+            background: "rgba(6,6,8,0.50)",
+            backdropFilter: "blur(24px)",
+            WebkitBackdropFilter: "blur(24px)",
+          }}
+        >
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setActive(link.href)}
+              className="px-3 py-1 text-xs font-medium uppercase tracking-widest rounded-full transition-colors duration-150"
+              style={{
+                color: active === link.href ? "#ffffff" : "rgba(255,255,255,0.60)",
+                background: active === link.href ? "rgba(255,255,255,0.10)" : "transparent",
+              }}
+            >
+              {link.label}
+            </a>
+          ))}
         </div>
 
+        {/* Right side */}
         <div className="flex items-center gap-3">
-          <AvailabilityBadge />
-          <a href="#contact" className="px-6 py-2 bg-[hsl(var(--fluxora-flame))] text-white font-bold text-sm uppercase tracking-wider rounded-full hover:bg-[hsl(var(--fluxora-flame-lit))] transition-colors shadow-[0_14px_40px_rgba(255,61,0,0.38)] hover:shadow-[0_20px_52px_rgba(255,61,0,0.5)]">
-            Get Started
+          <a
+            href="mailto:saranjthilak@gmail.com"
+            className="hidden lg:inline-flex items-center gap-2 text-xs rounded-full"
+            style={{
+              border: "1px solid rgba(255,255,255,0.15)",
+              background: "rgba(255,255,255,0.03)",
+              color: "#f2efe9",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              padding: "0.5rem 1rem",
+              fontWeight: 500,
+              transition: "border-color 0.2s ease, background 0.2s ease",
+            }}
+          >
+            Let&apos;s talk ↗
           </a>
+
+          {/* Hamburger (mobile) */}
+          <button
+            onClick={() => setMenuOpen(true)}
+            className="lg:hidden flex items-center justify-center rounded-full text-[#f2efe9]"
+            style={{
+              width: 44,
+              height: 44,
+              border: "1px solid rgba(255,255,255,0.15)",
+              background: "rgba(255,255,255,0.03)",
+            }}
+            aria-label="Open navigation"
+          >
+            <Menu size={18} />
+          </button>
         </div>
       </nav>
 
-      {/* Hero Content */}
-      <section id="home" className="relative z-10 min-h-screen flex items-center pt-28 pb-16 lg:pt-24 lg:pb-12 px-4 md:px-8">
-        <div className="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      {/* Mobile full-screen overlay */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="fixed inset-0 z-[100] flex flex-col"
+            style={{ background: "#060608" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            {/* Close button */}
+            <div className="flex justify-end p-6">
+              <button
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-center text-[#f2efe9]"
+                style={{
+                  width: 44,
+                  height: 44,
+                  border: "1px solid rgba(255,255,255,0.15)",
+                  background: "rgba(255,255,255,0.03)",
+                  borderRadius: "50%",
+                }}
+                aria-label="Close navigation"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-          {/* Left Column */}
-          <div className="flex flex-col items-start pt-2 lg:pt-0">
+            {/* Nav items */}
+            <div className="flex-1 flex flex-col justify-center px-10 gap-0">
+              {navLinks.map((link, i) => (
+                <div key={link.href}>
+                  <motion.a
+                    href={link.href}
+                    onClick={() => { setActive(link.href); setMenuOpen(false); }}
+                    className="flex items-baseline gap-5 py-6 group"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.06, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <span
+                      className="eyebrow"
+                      style={{ color: "rgba(143,140,153,0.5)", fontSize: 11, lineHeight: 1 }}
+                    >
+                      {link.number}
+                    </span>
+                    <span
+                      className="text-[2.5rem] leading-none group-hover:text-[#ff5c9a] transition-colors duration-200"
+                      style={{
+                        fontFamily: "var(--font-instrument-serif, Georgia, serif)",
+                        fontWeight: 400,
+                        color: "#f2efe9",
+                      }}
+                    >
+                      {link.label}
+                    </span>
+                  </motion.a>
+                  {i < navLinks.length - 1 && (
+                    <div className="hairline" />
+                  )}
+                </div>
+              ))}
+            </div>
 
-            {/* Headline */}
-            <AnimatedHeading />
-
-            {/* Lede */}
-            <FadeIn y={20} delay={0.14} viewportMargin="-100px">
-              <p className="text-white/72 text-base leading-relaxed mb-10">
-                RAG chatbots that cut support load by 25%. Airflow pipelines running at 99.9% reliability. I design and ship data&nbsp;+&nbsp;AI infrastructure that doesn&apos;t break under real workloads.
-              </p>
-            </FadeIn>
-
-            {/* CTA row */}
-            <motion.div
-              className="flex flex-wrap items-center gap-4"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.95, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <a href="#projects" className="group flex items-center gap-2 px-6 py-2.5 bg-[hsl(var(--fluxora-flame))] text-white font-bold text-sm uppercase tracking-wider rounded-full shadow-[0_14px_40px_rgba(255,61,0,0.38)] hover:bg-[hsl(var(--fluxora-flame-lit))] hover:shadow-[0_20px_52px_rgba(255,61,0,0.5)] transition-all">
-                <span className="relative z-10">Get started</span>
-                <span className="hero__go-dot flex items-center justify-center w-7 h-7 rounded-full bg-white text-[hsl(var(--fluxora-ground-deep))] ml-2">
-                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:rotate-45 transition-transform" />
-                </span>
+            {/* Email bottom-left */}
+            <div className="p-10">
+              <a
+                href="mailto:saranjthilak@gmail.com"
+                className="eyebrow"
+                style={{ color: "rgba(143,140,153,0.7)" }}
+              >
+                SARANJTHILAK@GMAIL.COM ↗
               </a>
-              <a href="#contact" className="px-6 py-2.5 border border-white/25 text-white font-bold text-sm uppercase tracking-wider rounded-full hover:border-[hsl(var(--fluxora-flame-lit))] hover:text-[hsl(var(--fluxora-flame-lit))] transition-colors">
-                Contact Me
-              </a>
-            </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+};
 
-            {/* Proof: avatar dots + stats */}
-            <motion.div
-              className="mt-4 flex items-center gap-2"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.95, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+/* ─── Main Hero Section ──────────────────────────────────── */
+const HeroSection = () => {
+  return (
+    <div
+      id="top"
+      className="relative min-h-[100svh] overflow-hidden text-[#f2efe9] flex flex-col justify-end"
+      style={{ background: "#060608" }}
+    >
+      {/* ── Decorative orb (upper-right) ── */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute top-0 right-0 pointer-events-none"
+        style={{
+          width: 500,
+          height: 500,
+          borderRadius: "50%",
+          background: ORB_GRADIENT,
+          filter: "blur(80px)",
+          opacity: 0.25,
+          transform: "translate(25%, -25%)",
+        }}
+        animate={{
+          scale: [1, 1.05, 1],
+          opacity: [0.25, 0.30, 0.25],
+        }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      {/* ── Navigation ── */}
+      <Nav />
+
+      {/* ── Hero Content ── */}
+      <section
+        className="relative z-10 pb-20 pt-28"
+        style={{ maxWidth: "92rem", margin: "0 auto", width: "100%", padding: "7rem 1.25rem 5rem" }}
+      >
+        <style>{`
+          @media (min-width: 640px)  { .hero-shell { padding-left: 2rem !important; padding-right: 2rem !important; } }
+          @media (min-width: 1024px) { .hero-shell { padding-left: 3rem !important; padding-right: 3rem !important; } }
+        `}</style>
+        <div className="hero-shell" style={{ maxWidth: "92rem", margin: "0 auto" }}>
+
+          {/* Eyebrow */}
+          <motion.div
+            className="flex items-center gap-2.5 mb-8"
+            variants={fadeUp(0.1)}
+            initial="hidden"
+            animate="visible"
+          >
+            {/* Pulsing mint dot */}
+            <span className="pulse-dot" aria-hidden="true" />
+            <span
+              className="eyebrow"
+              style={{ color: "#8f8c99" }}
             >
-              <div className="flex -space-x-2">
-                <div className="w-7 h-7 rounded-full border-2 border-[hsl(var(--fluxora-ground-deep))] bg-gradient-to-br from-[#ff7a3d] to-[#ffb27a]" />
-                <div className="w-7 h-7 rounded-full border-2 border-[hsl(var(--fluxora-ground-deep))] bg-gradient-to-br from-[#6f4bd8] to-[#a98cff]" />
-                <div className="w-7 h-7 rounded-full border-2 border-[hsl(var(--fluxora-ground-deep))] bg-gradient-to-br from-[#1f9ea8] to-[#63d6df]" />
-                <div className="w-7 h-7 rounded-full border-2 border-[hsl(var(--fluxora-ground-deep))] bg-gradient-to-br from-[#d8434b] to-[#ff8a8f]" />
-              </div>
-              <span className="text-[10px] font-mono uppercase tracking-[0.1em] text-white/72 leading-tight">
-                <span className="block text-white font-semibold text-[12px]">10+ Years Exp</span>
-                Live Support
-              </span>
-            </motion.div>
+              DATA ENGINEER &amp; GENAI SPECIALIST / BERLIN, GERMANY
+            </span>
+          </motion.div>
 
-            {/* Glass stat cards */}
-            <motion.div
-              className="mt-10 grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-[520px]"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.95, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+          {/* H1 */}
+          <motion.h1
+            className="display"
+            style={{
+              fontSize: "clamp(3.5rem, 7vw, 6.5rem)",
+              color: "#f2efe9",
+              maxWidth: "14ch",
+            }}
+            variants={fadeUp(0.2)}
+            initial="hidden"
+            animate="visible"
+          >
+            <span className="block">Hello, I&apos;m Saran.</span>
+            <span className="block">
+              I build{" "}
+              <em
+                className="grad-text not-italic"
+                style={{ fontStyle: "italic" }}
+              >
+                intelligent
+              </em>{" "}
+              things.
+            </span>
+          </motion.h1>
+
+          {/* Subtitle */}
+          <motion.p
+            className="mt-6 text-lg max-w-xl"
+            style={{
+              color: "rgba(242,239,233,0.60)",
+              fontFamily: "var(--font-space-grotesk, sans-serif)",
+            }}
+            variants={fadeUp(0.3)}
+            initial="hidden"
+            animate="visible"
+          >
+            Data Engineer. AI/ML Engineer. GenAI Builder. Turning complex technology
+            into meaningful real-world experiences.
+          </motion.p>
+
+          {/* CTA Row */}
+          <motion.div
+            className="flex flex-wrap items-center gap-4 mt-10"
+            variants={fadeUp(0.4)}
+            initial="hidden"
+            animate="visible"
+          >
+            {/* Primary */}
+            <a href="#about" className="btn-primary">
+              Explore my work <ArrowDown size={15} />
+            </a>
+
+            {/* Ghost — resume */}
+            <a
+              href="/Saran-Jaya-Thilak-Resume.pdf"
+              download
+              className="btn-ghost"
             >
-              <div className="relative flex flex-col justify-between min-h-[96px] sm:min-h-[104px] p-3 sm:p-4 rounded-[12px] border border-white/15 bg-[rgba(56,20,6,0.48)] backdrop-blur-[16px] saturate-[1.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]">
-                <span className="absolute top-[10px] right-[12px] text-[12px] text-white/70 font-mono">*</span>
-                <span className="block text-2xl sm:text-[2rem] font-black leading-none tracking-tighter text-white">10+</span>
-                <span className="block text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.12em] text-white/85 mt-3">Years Exp.</span>
-                <span className="absolute right-[12px] bottom-[14px] w-8 h-[1px] bg-white/25 hidden sm:block" />
-              </div>
-              <div className="relative flex flex-col justify-between min-h-[96px] sm:min-h-[104px] p-3 sm:p-4 rounded-[12px] border border-white/15 bg-gradient-to-br from-[rgba(120,30,4,0.55)] to-[rgba(48,14,2,0.55)] backdrop-blur-[16px] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]">
-                <span className="absolute top-[10px] right-[12px] text-[12px] text-white/70 font-mono">*</span>
-                <span className="block text-2xl sm:text-[2rem] font-black leading-none tracking-tighter text-white">2</span>
-                <span className="block text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.12em] text-white/85 mt-3">IEEE Papers</span>
-                <span className="absolute right-[12px] bottom-[14px] w-8 h-[1px] bg-white/25 hidden sm:block" />
-              </div>
-              <div className="relative flex flex-col justify-between min-h-[96px] sm:min-h-[104px] p-3 sm:p-4 rounded-[12px] border border-white/15 bg-[rgba(56,20,6,0.48)] backdrop-blur-[16px] saturate-[1.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]">
-                <span className="absolute top-[10px] right-[12px] text-[12px] text-white/70 font-mono">*</span>
-                <span className="block text-2xl sm:text-[2rem] font-black leading-none tracking-tighter text-white">5+</span>
-                <span className="block text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.12em] text-white/85 mt-3">Certs</span>
-                <span className="absolute right-[12px] bottom-[14px] w-8 h-[1px] bg-white/25 hidden sm:block" />
-              </div>
-            </motion.div>
-          </div>
+              <Download size={15} />
+              Download resume
+            </a>
 
-          {/* Right Column - Interactive ID Card */}
-          <div className="relative flex items-center justify-center h-[500px]">
-            <motion.div
-              className="absolute w-[350px] h-[350px] rounded-full -z-0"
+            {/* LinkedIn */}
+            <a
+              href="https://linkedin.com/in/saranjthilak"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="flex items-center justify-center rounded-full transition-colors duration-200"
               style={{
-                background: "radial-gradient(circle, hsl(17 100% 50% / 0.12) 0%, hsl(17 100% 50% / 0.04) 40%, transparent 70%)",
+                width: 44,
+                height: 44,
+                border: "1px solid rgba(255,255,255,0.15)",
+                background: "rgba(255,255,255,0.03)",
+                color: "#f2efe9",
               }}
-              animate={{ scale: [1, 1.1, 1], opacity: [0.8, 1, 0.8] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            />
-
-            <motion.div
-              className="absolute w-[380px] h-[380px] rounded-full border border-[hsl(var(--fluxora-flame))]/8 -z-0"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             >
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[hsl(var(--fluxora-flame))]/30" />
-            </motion.div>
+              <Linkedin size={16} />
+            </a>
 
-            <IDCard />
-          </div>
+            {/* GitHub */}
+            <a
+              href="https://github.com/saranjthilak"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="flex items-center justify-center rounded-full transition-colors duration-200"
+              style={{
+                width: 44,
+                height: 44,
+                border: "1px solid rgba(255,255,255,0.15)",
+                background: "rgba(255,255,255,0.03)",
+                color: "#f2efe9",
+              }}
+            >
+              <Github size={16} />
+            </a>
+          </motion.div>
 
+          {/* Stats Row */}
+          <motion.div
+            className="mt-10 flex flex-wrap gap-10 sm:gap-12 pt-8"
+            style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+            variants={fadeUp(0.5)}
+            initial="hidden"
+            animate="visible"
+          >
+            {[
+              { value: "10+", label: "YEARS EXP" },
+              { value: "2",   label: "IEEE PAPERS" },
+              { value: "5+",  label: "CERTIFICATIONS" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="flex flex-col gap-1.5"
+                style={{
+                  borderLeft: "1px solid rgba(255,255,255,0.20)",
+                  paddingLeft: "1.25rem",
+                }}
+              >
+                <span
+                  className="display"
+                  style={{ fontSize: "3rem", color: "#f2efe9", lineHeight: 1 }}
+                >
+                  {stat.value}
+                </span>
+                <span className="eyebrow" style={{ color: "#8f8c99" }}>
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
-      <ScrollIndicator />
+      {/* ── Bottom strip ── */}
+      <div
+        className="absolute bottom-0 left-0 right-0 flex justify-between items-center px-5 sm:px-8 lg:px-12 py-4"
+        style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
+      >
+        <span className="eyebrow" style={{ color: "#8f8c99" }}>
+          SCROLL TO EXPLORE
+        </span>
+        <a
+          href="mailto:saranjthilak@gmail.com"
+          className="eyebrow"
+          style={{ color: "#8f8c99", textDecoration: "none" }}
+        >
+          SARANJTHILAK@GMAIL.COM ↗
+        </a>
+      </div>
     </div>
   );
 };
