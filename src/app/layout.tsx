@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Space_Grotesk, JetBrains_Mono, Kanit, Bebas_Neue } from 'next/font/google';
+import { Space_Grotesk, JetBrains_Mono, Kanit, Bebas_Neue, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { SITE_URL } from '@/lib/constants';
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import PageTransition from "@/components/ui/page-transition";
 import CustomCursor from "@/components/ui/CustomCursor";
+import ScrollProgress from "@/components/ui/ScrollProgress";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -30,6 +31,14 @@ const bebasNeue = Bebas_Neue({
   subsets: ['latin'],
   variable: '--font-bebas-neue',
   weight: '400',
+  display: 'swap',
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  variable: '--font-instrument-serif',
+  weight: '400',
+  style: ['normal', 'italic'],
   display: 'swap',
 });
 
@@ -87,7 +96,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0f',
+  themeColor: '#060608',
 };
 
 export default function RootLayout({
@@ -97,7 +106,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${kanit.variable} ${bebasNeue.variable} font-sans antialiased`}>
+      <body suppressHydrationWarning className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${kanit.variable} ${bebasNeue.variable} ${instrumentSerif.variable} font-sans antialiased`}>
+        <ScrollProgress />
+        <svg className="noise" aria-hidden="true">
+          <filter id="noise-filter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#noise-filter)" />
+        </svg>
         <CustomCursor />
         <PageTransition>
           {children}
