@@ -1,14 +1,14 @@
 import HeroSection from "@/components/v2/HeroSection";
 import MarqueeSection from "@/components/v2/MarqueeSection";
-import FromMyWorkSection from "@/components/v2/FromMyWorkSection";
 import AboutSection from "@/components/v2/AboutSection";
-import ExperienceSection from "@/components/v2/ExperienceSection";
-
 import ServicesSection from "@/components/v2/ServicesSection";
 import ProjectsSection from "@/components/v2/ProjectsSection";
-import ResearchSection from "@/components/v2/ResearchSection";
-import CertificationsSection from "@/components/v2/CertificationsSection";
+import ExperienceSection from "@/components/v2/ExperienceSection";
+import FromMyWorkSection from "@/components/v2/FromMyWorkSection";
 import GithubSection from "@/components/v2/GithubSection";
+import CertificationsSection from "@/components/v2/CertificationsSection";
+import ResearchSection from "@/components/v2/ResearchSection";
+import TestimonialsSection from "@/components/v2/TestimonialsSection";
 import ContactSection from "@/components/v2/ContactSection";
 import V2Footer from "@/components/v2/V2Footer";
 import { fetchGitHubStats } from "@/lib/github-stats";
@@ -34,19 +34,24 @@ const Index = async () => {
   };
 
   return (
-    <div className="v2-page" style={{ overflowX: "clip" }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema).replace(/</g, "\\u003c") }} />
+    <div className="bg-[#060608] text-[#f2efe9]" style={{ overflowX: "clip" }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <HeroSection />
       <MarqueeSection />
-      <FromMyWorkSection />
       <AboutSection />
-      <ExperienceSection />
-
       <ServicesSection />
       <ProjectsSection />
+      <ExperienceSection />
+      <FromMyWorkSection />
       <GithubSection initialData={githubData} />
       <CertificationsSection />
       <ResearchSection />
+      <TestimonialsSection />
       <ContactSection />
       <V2Footer />
     </div>

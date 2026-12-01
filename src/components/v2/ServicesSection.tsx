@@ -17,9 +17,7 @@ import {
   Play,
   Radio,
 } from "lucide-react";
-import BlueprintSectionHeader from "./BlueprintSectionHeader";
 import FadeIn from "./FadeIn";
-import SectionHeading from "./SectionHeading";
 import { projects } from "@/data/portfolio";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -520,40 +518,45 @@ const ServicesSection = () => {
   const stageLabel = useMemo(() => (motionPaused ? "MOTION PAUSED" : isSimulating ? "SIMULATION RUNNING" : "PIPELINE READY"), [isSimulating, motionPaused]);
 
   return (
-    <section data-motion-paused={motionPaused} id="skills" className="relative z-20 -mt-10 overflow-hidden rounded-t-section border-t border-white/10 bg-white/2 px-5 pb-28 pt-20 sm:-mt-12 sm:px-8 sm:pt-32 md:-mt-16 lg:pb-36" aria-labelledby="expertise-heading">
+    <section
+      data-motion-paused={motionPaused}
+      id="skills"
+      className="relative z-20 overflow-hidden bg-[#060608] py-28 sm:py-40"
+      aria-labelledby="expertise-heading"
+    >
       {/* Ambient orbs shift with active domain */}
       <AmbientOrbs activeTone={activeItem.tone} />
 
-      <div className="relative mx-auto max-w-7xl">
-        <BlueprintSectionHeader align="center">
-          <div className="mb-10 text-center sm:mb-16">
-            <FadeIn delay={0} y={20}>
-              <p className="flex items-center justify-center gap-2 font-medium uppercase tracking-[0.25em] text-white/60 text-xs mb-6">
-                <span className="w-2 h-2 rounded-full bg-[var(--domain-color)] shadow-[0_0_10px_var(--domain-color)] inline-block" />
-                Expertise
-              </p>
-            </FadeIn>
-
-            <FadeIn delay={0.08} y={30}>
-              <SectionHeading
-                id="expertise-heading"
-                prefix="Six domains, one "
-                accentWord="reliability"
-                suffix=" mindset"
-                gradient="expertise"
-                align="center"
-                className="mb-6"
-              />
-            </FadeIn>
-
-            <FadeIn y={16} delay={0.2} duration={0.7} className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-              Production-grade systems across data, AI, cloud, and operations — each a reference architecture I’ve built and operated.
+      <div className="shell relative">
+        <div className="hairline" />
+        <div className="grid grid-cols-12 gap-6 py-8">
+          <div className="col-span-12 lg:col-span-3">
+            <FadeIn delay={0} y={16}>
+              <span className="eyebrow">02 / Skills</span>
             </FadeIn>
           </div>
-        </BlueprintSectionHeader>
+          <div className="col-span-12 lg:col-span-9">
+            <FadeIn delay={0.08} y={24}>
+              <h2
+                id="expertise-heading"
+                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
+              >
+                Systems I design,
+                <br />
+                <em className="grad-text italic">build and run.</em>
+              </h2>
+            </FadeIn>
+            <FadeIn y={16} delay={0.18} duration={0.7}>
+              <p className="mt-6 max-w-2xl text-sm leading-relaxed text-[#8f8c99] sm:text-base">
+                Production-grade systems across data, AI, cloud, and operations — explore each reference architecture end to end.
+              </p>
+            </FadeIn>
+          </div>
+        </div>
+        <div className="hairline mb-14" />
 
         <motion.div
-          className="expertise-canvas relative overflow-hidden border border-white/15 p-4 shadow-[0_30px_100px_hsl(var(--background)/0.7)] [transform-style:preserve-3d] rounded-2xl sm:p-6"
+          className="expertise-canvas panel relative overflow-hidden p-4 shadow-[0_30px_100px_hsl(var(--background)/0.7)] [transform-style:preserve-3d] sm:p-6"
           style={{
             rotateX: motionPaused ? 0 : rotateX,
             rotateY: motionPaused ? 0 : rotateY,
