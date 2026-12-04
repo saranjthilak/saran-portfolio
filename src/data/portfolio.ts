@@ -173,10 +173,6 @@ export const fromMyWork = [
     id: "05",
     text: "At Nokia and Huawei: 24×7 network operations at 99.9%+ availability.",
   },
-  {
-    id: "06",
-    text: "In my German Learning App: an AI learning platform built with TypeScript and React.",
-  },
 ];
 
 export const experience = [
@@ -528,116 +524,6 @@ with DAG("divvy_bikes_analytics", schedule_interval="@daily", start_date=datetim
     load_gcs_to_raw >> dbt_transform`
     },
   },
-  {
-    title: "German Learning App",
-    source: "TypeScript | AI Tutor | A1–C1",
-    category: "Full-Stack AI",
-    description: "An AI-powered adaptive German language education platform with interactive lessons, dynamic NLP grammar verification, speech pronunciation feedback, and spaced repetition covering A1 to C1 levels.",
-    skills: ["TypeScript", "AI", "NLP", "React", "Next.js"],
-    image: "/images/projects/project-german-app.webp",
-    url: "https://github.com/saranjthilak/German-Learning-APP",
-    liveUrl: undefined as string | undefined,
-    featured: true,
-    nodeId: "NODE-0xGERMAN-AI",
-    accent: "#10b981",
-    metrics: [
-      { label: "Curriculum", value: "A1 to C1" },
-      { label: "Interactive Exercises", value: "100+" },
-      { label: "Client Latency", value: "< 16 ms" },
-    ],
-    problem: "Traditional language learning tools rely on static rote flashcards, failing to provide immediate contextual grammatical feedback or personalized error correction for complex German cases.",
-    approach: "Built a reactive full-stack TypeScript and React platform integrating custom rule-based NLP tokenizers, browser SpeechSynthesis audio evaluation, and local progress state machines.",
-    result: "Highly responsive interactive educational suite supporting learners from foundational A1 to advanced C1 German with instant grammatical validation.",
-    pipeline: [
-      { label: "User Input", icon: "file" },
-      { label: "NLP Tokenizer", icon: "layers" },
-      { label: "Grammar Rules", icon: "cpu" },
-      { label: "Speech Audio", icon: "bot" },
-      { label: "React Client", icon: "server" },
-    ],
-    architecture: {
-      input: "User typed responses & spoken pronunciation audio input",
-      processing: "Client-side NLP tokenizer + German case syntax analyzer",
-      storage: "Local state persistence + cloud user progression ledger",
-      serving: "Type-safe Next.js & React SPA with zero-lag edge delivery",
-      latencyOrThroughput: "< 16ms frame render time, 100% offline-ready core",
-    },
-    codeSnippet: {
-      language: "typescript",
-      filename: "nlpGrammarEngine.ts",
-      code: `interface GrammarAssessment {
-  cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1";
-  caseAccuracy: number;
-  detectedErrors: string[];
-  suggestedCorrection: string;
-}
-
-export function evaluateGermanSentence(input: string, targetCase: "Dativ" | "Akkusativ"): GrammarAssessment {
-  const tokens = tokenizeGerman(input);
-  const syntaxTree = parseSyntax(tokens);
-  const caseValid = validateGrammarCase(syntaxTree, targetCase);
-  return {
-    cefrLevel: estimateCEFR(tokens.length, syntaxTree.depth),
-    caseAccuracy: caseValid.confidenceScore,
-    detectedErrors: caseValid.discrepancies,
-    suggestedCorrection: caseValid.correction,
-  };
-}`
-    },
-  },
-  {
-    title: "Vanilla Steel Assessment",
-    source: "FastAPI | Microservices | Docker",
-    category: "Data & Infra",
-    description: "Production-ready commodity steel trading microservice demonstrating clean domain-driven architecture, asynchronous FastAPI endpoints, Pydantic validation, and Docker containerization with automated CI/CD.",
-    skills: ["Python", "FastAPI", "Docker", "Testing", "CI/CD"],
-    image: "/images/projects/project-vanilla-steel.webp",
-    url: "https://github.com/saranjthilak/vanilla-steel-assessment",
-    liveUrl: undefined as string | undefined,
-    featured: true,
-    nodeId: "NODE-0xVSTEEL-API",
-    accent: "#38bdf8",
-    metrics: [
-      { label: "Test Coverage", value: "95%+" },
-      { label: "Framework", value: "FastAPI Async" },
-      { label: "Deploy", value: "Docker CI" },
-    ],
-    problem: "Industrial B2B trading workflows require rock-solid transaction endpoints with zero tolerance for schema drift, concurrency bugs, or unhandled data edge cases.",
-    approach: "Constructed an asynchronous FastAPI backend backed by Docker containers, strict Pydantic schemas, comprehensive Pytest unit and integration test matrices, and GitHub Actions CI.",
-    result: "Production-grade microservice architecture showcasing industry-standard software engineering discipline, high throughput, and reliable container orchestration.",
-    pipeline: [
-      { label: "REST Request", icon: "file" },
-      { label: "FastAPI Async", icon: "layers" },
-      { label: "Pydantic Schema", icon: "cpu" },
-      { label: "Docker Mesh", icon: "server" },
-      { label: "Pytest Suite", icon: "database" },
-    ],
-    architecture: {
-      input: "JSON payload orders with steel grade, dimensions, and quantities",
-      processing: "Asynchronous pricing & inventory allocation state machine",
-      storage: "In-memory mock store / PostgreSQL transactional engine",
-      serving: "FastAPI with Swagger/OpenAPI documentation auto-generated",
-      latencyOrThroughput: "< 10ms endpoint response time, 95%+ test coverage",
-    },
-    codeSnippet: {
-      language: "python",
-      filename: "steel_order_api.py",
-      code: `from fastapi import FastAPI, Depends, HTTPException, status
-from pydantic import BaseModel, Field
-
-app = FastAPI(title="Vanilla Steel Trading Engine", version="1.0.0")
-
-class OrderItem(BaseModel):
-    grade: str = Field(..., example="S235JR")
-    thickness_mm: float = Field(..., gt=0)
-    quantity_tons: float = Field(..., gt=0)
-
-@app.post("/api/v1/orders", status_code=status.HTTP_201_CREATED)
-async def create_steel_order(order: OrderItem, service = Depends(get_order_service)):
-    result = await service.process_quote(order)
-    return {"order_id": result.id, "allocated": True, "total_eur": result.total_price}`
-    },
-  }
 ];
 
 export const publications = [
