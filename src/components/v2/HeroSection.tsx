@@ -233,28 +233,7 @@ const HeroSection = () => {
     <div
       id="top"
       className="relative min-h-[100svh] overflow-hidden text-[#f2efe9] flex flex-col justify-end"
-      style={{ background: "#060608" }}
     >
-      {/* ── Decorative orb (upper-right) ── */}
-      <motion.div
-        aria-hidden="true"
-        className="absolute top-0 right-0 pointer-events-none"
-        style={{
-          width: 500,
-          height: 500,
-          borderRadius: "50%",
-          background: ORB_GRADIENT,
-          filter: "blur(80px)",
-          opacity: 0.25,
-          transform: "translate(25%, -25%)",
-        }}
-        animate={{
-          scale: [1, 1.05, 1],
-          opacity: [0.25, 0.30, 0.25],
-        }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      />
-
       {/* ── Navigation ── */}
       <Nav />
 

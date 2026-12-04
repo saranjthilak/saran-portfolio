@@ -74,7 +74,7 @@ const FromMyWorkSection = () => {
     <section
       id="achievements"
       aria-labelledby="from-my-work-heading"
-      className="relative bg-[#060608] pt-28 sm:pt-40"
+      className="relative pt-28 sm:pt-40"
     >
       {/* Header */}
       <div className="shell">

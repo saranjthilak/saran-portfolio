@@ -112,7 +112,7 @@ export default function ServicesSection() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative bg-[#060608] py-28 sm:py-40"
+      className="relative py-28 sm:py-40"
     >
       <div className="shell">
         {/* Section Header */}

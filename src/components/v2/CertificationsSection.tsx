@@ -8,7 +8,7 @@ export default function CertificationsSection() {
     <section
       id="certifications"
       aria-labelledby="certifications-heading"
-      className="relative bg-[#060608] py-28 sm:py-40"
+      className="relative py-28 sm:py-40"
     >
       <div className="shell">
         {/* Section Header */}

@@ -1,3 +1,4 @@
+import OrbStage from "@/components/ui/OrbStage";
 import HeroSection from "@/components/v2/HeroSection";
 import MarqueeSection from "@/components/v2/MarqueeSection";
 import AboutSection from "@/components/v2/AboutSection";
@@ -34,26 +35,35 @@ const Index = async () => {
   };
 
   return (
-    <div className="bg-[#060608] text-[#f2efe9]" style={{ overflowX: "clip" }}>
+    <div
+      data-testid="portfolio-page"
+      className="relative min-h-screen bg-[#060608] text-[#f2efe9]"
+      style={{ overflowX: "clip" }}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
         }}
       />
-      <HeroSection />
-      <MarqueeSection />
-      <AboutSection />
-      <ServicesSection />
-      <ProjectsSection />
-      <ExperienceSection />
-      <FromMyWorkSection />
-      <GithubSection initialData={githubData} />
-      <CertificationsSection />
-      <ResearchSection />
-      <TestimonialsSection />
-      <ContactSection />
-      <V2Footer />
+      <OrbStage />
+      <main className="relative z-10">
+        <HeroSection />
+        <MarqueeSection />
+        <AboutSection />
+        <ServicesSection />
+        <ProjectsSection />
+        <ExperienceSection />
+        <FromMyWorkSection />
+        <GithubSection initialData={githubData} />
+        <CertificationsSection />
+        <ResearchSection />
+        <TestimonialsSection />
+        <ContactSection />
+      </main>
+      <div className="relative z-10">
+        <V2Footer />
+      </div>
     </div>
   );
 };

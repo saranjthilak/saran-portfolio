@@ -57,18 +57,8 @@ const ContactSection = () => {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative bg-[#060608] py-32 sm:py-44 overflow-hidden"
+      className="relative py-32 sm:py-44 overflow-hidden"
     >
-      {/* Subtle bottom-center iridescent orb */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/3 w-[560px] h-[560px] rounded-full blur-[110px] opacity-25"
-        style={{
-          background:
-            "radial-gradient(circle at 32% 30%, #ffb25c 0%, #ff5c9a 40%, #6b4dff 78%, #1b0f5c 100%)",
-        }}
-      />
-
       <div className="shell relative z-10 text-center flex flex-col items-center">
         <FadeIn delay={0} y={16}>
           <div className="inline-flex items-center gap-2.5">
