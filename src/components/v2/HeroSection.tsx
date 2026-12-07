@@ -265,30 +265,43 @@ const HeroSection = () => {
             </span>
           </motion.div>
 
-          {/* H1 */}
-          <motion.h1
+          {/* H1 — masked staggered line reveal */}
+          <h1
             className="display"
             style={{
               fontSize: "clamp(3.5rem, 7vw, 6.5rem)",
               color: "#f2efe9",
               maxWidth: "14ch",
             }}
-            variants={fadeUp(0.2)}
-            initial="hidden"
-            animate="visible"
           >
-            <span className="block">Hello, I&apos;m Saran.</span>
-            <span className="block">
-              I build{" "}
-              <em
-                className="grad-text not-italic"
-                style={{ fontStyle: "italic" }}
+            <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+              <motion.span
+                className="block"
+                initial={{ y: "110%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
               >
-                intelligent
-              </em>{" "}
-              things.
+                Hello, I&apos;m Saran.
+              </motion.span>
             </span>
-          </motion.h1>
+            <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
+              <motion.span
+                className="block"
+                initial={{ y: "110%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              >
+                I build{" "}
+                <em
+                  className="grad-text not-italic"
+                  style={{ fontStyle: "italic" }}
+                >
+                  intelligent
+                </em>{" "}
+                things.
+              </motion.span>
+            </span>
+          </h1>
 
           {/* Subtitle */}
           <motion.p
