@@ -106,14 +106,21 @@
     line-height: 0.96;
   }
 
-  /* Gradient text — italic accent words */
+  /* Gradient text — italic accent words with subtle kinetic shimmer */
   .grad-text {
-    background: var(--grad);
+    background: linear-gradient(110deg, #8f7bff 0%, #ff5c9a 34%, #ffb25c 68%, #8f7bff 100%);
+    background-size: 220% 100%;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    padding-right: 0.08em;
+    padding-right: 0.1em;
     color: transparent;
+    animation: grad-shimmer 9s ease-in-out infinite;
+  }
+
+  @keyframes grad-shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
   }
 
   /* Section eyebrow label */
