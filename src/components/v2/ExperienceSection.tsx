@@ -2,6 +2,7 @@
 
 import { experience } from "@/data/portfolio";
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 
 const ExperienceSection = () => {
   return (
@@ -20,16 +21,11 @@ const ExperienceSection = () => {
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">
-            <FadeIn delay={0.08} y={24}>
-              <h2
-                id="experience-heading"
-                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
-              >
-                A decade of
-                <br />
-                <em className="grad-text italic">keeping systems alive.</em>
-              </h2>
-            </FadeIn>
+            <EditorialHeading
+              id="experience-heading"
+              lead="A decade of"
+              accent="keeping systems alive."
+            />
           </div>
         </div>
         <div className="hairline" />

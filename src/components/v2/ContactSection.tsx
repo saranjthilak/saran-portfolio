@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Send, X } from "luci
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 
 const EMAIL = "saranjthilak@gmail.com";
 
@@ -67,16 +68,12 @@ const ContactSection = () => {
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.08} y={24}>
-          <h2
-            id="contact-heading"
-            className="display text-[clamp(3rem,8vw,7.5rem)] text-[#f2efe9] mt-8"
-          >
-            Let&apos;s build something
-            <br />
-            <em className="grad-text italic">real.</em>
-          </h2>
-        </FadeIn>
+        <EditorialHeading
+          id="contact-heading"
+          lead="Let's build something"
+          accent="real."
+          className="text-[clamp(3rem,8vw,7.5rem)] mt-8"
+        />
 
         {/* Primary CTA Row */}
         <FadeIn delay={0.16} y={20}>

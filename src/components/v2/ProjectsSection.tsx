@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { projects, type Project } from "@/data/portfolio";
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 import { ArrowUpRight, Check, Copy, Github, X } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -175,16 +176,11 @@ export default function ProjectsSection() {
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">
-            <FadeIn delay={0.08} y={24}>
-              <h2
-                id="projects-heading"
-                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
-              >
-                Selected work,
-                <br />
-                <em className="grad-text italic">built for production.</em>
-              </h2>
-            </FadeIn>
+            <EditorialHeading
+              id="projects-heading"
+              lead="Selected work,"
+              accent="built for production."
+            />
           </div>
         </div>
         <div className="hairline" />

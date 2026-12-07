@@ -2,6 +2,7 @@
 
 import { Download } from "lucide-react";
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 
 const STATS = [
   { value: "9", hasPlus: true, label: "Years in IT" },
@@ -27,16 +28,11 @@ const AboutSection = () => {
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">
-            <FadeIn delay={0.08} y={24}>
-              <h2
-                id="about-heading"
-                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
-              >
-                Infrastructure discipline,
-                <br />
-                <em className="grad-text italic">applied to AI.</em>
-              </h2>
-            </FadeIn>
+            <EditorialHeading
+              id="about-heading"
+              lead="Infrastructure discipline,"
+              accent="applied to AI."
+            />
           </div>
         </div>
         <div className="hairline" />

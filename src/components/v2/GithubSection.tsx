@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Github } from "lucide-react";
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 import type { GitHubStats, ContributionDay } from "@/lib/github-stats";
 
 const ActivityCalendar = dynamic(
@@ -67,15 +68,12 @@ export default function GithubSection({
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">
-            <FadeIn delay={0.08} y={24}>
-              <h2
-                id="github-heading"
-                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
-              >
-                Shipping,{" "}
-                <em className="grad-text italic">consistently.</em>
-              </h2>
-            </FadeIn>
+            <EditorialHeading
+              id="github-heading"
+              lead="Shipping,"
+              accent="consistently."
+              breakLine={false}
+            />
           </div>
         </div>
         <div className="hairline" />

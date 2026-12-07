@@ -1,6 +1,7 @@
 "use client";
 
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 
 const TESTIMONIALS = [
   {
@@ -40,15 +41,12 @@ export default function TestimonialsSection() {
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">
-            <FadeIn delay={0.08} y={24}>
-              <h2
-                id="testimonials-heading"
-                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
-              >
-                In their{" "}
-                <em className="grad-text italic">words.</em>
-              </h2>
-            </FadeIn>
+            <EditorialHeading
+              id="testimonials-heading"
+              lead="In their"
+              accent="words."
+              breakLine={false}
+            />
           </div>
         </div>
         <div className="hairline" />

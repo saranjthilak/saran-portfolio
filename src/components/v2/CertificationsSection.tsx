@@ -2,6 +2,7 @@
 
 import { certifications } from "@/data/portfolio";
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 
 export default function CertificationsSection() {
   return (
@@ -20,15 +21,12 @@ export default function CertificationsSection() {
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">
-            <FadeIn delay={0.08} y={24}>
-              <h2
-                id="certifications-heading"
-                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
-              >
-                Credentials,{" "}
-                <em className="grad-text italic">earned.</em>
-              </h2>
-            </FadeIn>
+            <EditorialHeading
+              id="certifications-heading"
+              lead="Credentials,"
+              accent="earned."
+              breakLine={false}
+            />
           </div>
         </div>
         <div className="hairline" />

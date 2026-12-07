@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
 import FadeIn from "./FadeIn";
+import EditorialHeading from "./EditorialHeading";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -124,16 +125,11 @@ export default function ServicesSection() {
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">
-            <FadeIn delay={0.08} y={24}>
-              <h2
-                id="skills-heading"
-                className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9]"
-              >
-                Systems I design,
-                <br />
-                <em className="grad-text italic">build and run.</em>
-              </h2>
-            </FadeIn>
+            <EditorialHeading
+              id="skills-heading"
+              lead="Systems I design,"
+              accent="build and run."
+            />
           </div>
         </div>
         <div className="hairline" />

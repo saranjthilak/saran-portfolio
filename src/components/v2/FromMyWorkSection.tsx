@@ -9,6 +9,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { fromMyWork } from "@/data/portfolio";
+import EditorialHeading from "./EditorialHeading";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -84,34 +85,14 @@ const FromMyWorkSection = () => {
             <p className="eyebrow lg:col-span-3">
               05 <span className="mx-3 text-white/20">/</span> From my work
             </p>
-            <h2
+            <EditorialHeading
               id="from-my-work-heading"
-              data-testid="from-my-work-heading"
-              className="display text-[clamp(2.6rem,6.2vw,6rem)] text-[#f2efe9] lg:col-span-9"
-            >
-              <span className="inline-block overflow-hidden align-bottom">
-                <motion.span
-                  className="inline-block"
-                  initial={prefersReducedMotion ? false : { y: "115%" }}
-                  whileInView={{ y: "0%" }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.75, ease: EASE }}
-                >
-                  Proof,
-                </motion.span>
-              </span>{" "}
-              <span className="inline-block overflow-hidden align-bottom">
-                <motion.span
-                  className="inline-block grad-text italic"
-                  initial={prefersReducedMotion ? false : { y: "115%" }}
-                  whileInView={{ y: "0%" }}
-                  viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.75, delay: 0.08, ease: EASE }}
-                >
-                  in practice.
-                </motion.span>
-              </span>
-            </h2>
+              testId="from-my-work-heading"
+              lead="Proof,"
+              accent="in practice."
+              breakLine={false}
+              className="text-[clamp(2.6rem,6.2vw,6rem)] lg:col-span-9"
+            />
           </div>
         </header>
       </div>
