@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -10,8 +11,6 @@ import {
 } from "framer-motion";
 import { fromMyWork } from "@/data/portfolio";
 import EditorialHeading from "./EditorialHeading";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 function parseContextAndBody(text: string): { context: string; body: string } {
   const colonIdx = text.indexOf(":");
@@ -26,10 +25,12 @@ function parseContextAndBody(text: string): { context: string; body: string } {
 
 const FromMyWorkSection = () => {
   const runwayRef = useRef<HTMLDivElement>(null);
+  const mobileScrollRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(false);
   const [maxShift, setMaxShift] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -38,10 +39,11 @@ const FromMyWorkSection = () => {
       const desktop = mq.matches;
       setIsDesktop(desktop);
       if (desktop && trackRef.current) {
-        const shift = Math.max(
-          0,
-          Math.round(trackRef.current.scrollWidth - window.innerWidth)
+        const trackWidth = Math.max(
+          trackRef.current.scrollWidth,
+          trackRef.current.getBoundingClientRect().width
         );
+        const shift = Math.max(0, Math.round(trackWidth - window.innerWidth));
         setMaxShift(shift);
       } else {
         setMaxShift(0);
@@ -49,9 +51,19 @@ const FromMyWorkSection = () => {
     };
 
     measure();
+    const ro =
+      typeof ResizeObserver !== "undefined" && trackRef.current
+        ? new ResizeObserver(measure)
+        : null;
+    if (ro && trackRef.current) {
+      ro.observe(trackRef.current);
+    }
+    document.fonts?.ready?.then(measure);
+
     window.addEventListener("resize", measure);
     mq.addEventListener("change", measure);
     return () => {
+      ro?.disconnect();
       window.removeEventListener("resize", measure);
       mq.removeEventListener("change", measure);
     };
@@ -62,7 +74,10 @@ const FromMyWorkSection = () => {
     offset: ["start start", "end end"],
   });
 
-  const rawX = useTransform(scrollYProgress, [0, 1], [0, -maxShift]);
+  // Reach full horizontal shift slightly before the runway unpins so the final slide stays comfortably visible
+  const rawX = useTransform(scrollYProgress, [0, 0.94], [0, -maxShift], {
+    clamp: true,
+  });
   const smoothX = useSpring(rawX, {
     stiffness: 220,
     damping: 32,
@@ -70,6 +85,57 @@ const FromMyWorkSection = () => {
   });
 
   const trackX = prefersReducedMotion ? rawX : smoothX;
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (!isDesktop) return;
+    const progress = Math.min(1, Math.max(0, latest / 0.94));
+    const idx = Math.min(
+      fromMyWork.length - 1,
+      Math.round(progress * (fromMyWork.length - 1))
+    );
+    setActiveIndex(idx);
+  });
+
+  const goToSlide = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(fromMyWork.length - 1, index));
+      setActiveIndex(clamped);
+
+      if (isDesktop && runwayRef.current && maxShift > 0) {
+        const rect = runwayRef.current.getBoundingClientRect();
+        const runwayTop = window.scrollY + rect.top;
+        const targetProgress =
+          (clamped / Math.max(1, fromMyWork.length - 1)) * 0.94;
+        window.scrollTo({
+          top: runwayTop + targetProgress * maxShift,
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      } else if (mobileScrollRef.current && trackRef.current) {
+        const card = trackRef.current.children[clamped] as
+          | HTMLElement
+          | undefined;
+        card?.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          inline: "center",
+          block: "nearest",
+        });
+      }
+    },
+    [isDesktop, maxShift, prefersReducedMotion]
+  );
+
+  const handleMobileScroll = useCallback(() => {
+    if (isDesktop || !mobileScrollRef.current || !trackRef.current) return;
+    const container = mobileScrollRef.current;
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    if (maxScroll <= 0) return;
+    const ratio = container.scrollLeft / maxScroll;
+    const idx = Math.min(
+      fromMyWork.length - 1,
+      Math.round(ratio * (fromMyWork.length - 1))
+    );
+    setActiveIndex(idx);
+  }, [isDesktop]);
 
   return (
     <section
@@ -107,16 +173,18 @@ const FromMyWorkSection = () => {
         }
       >
         <div
+          ref={mobileScrollRef}
+          onScroll={handleMobileScroll}
           className={
             isDesktop
-              ? "sticky top-0 flex h-screen items-center overflow-hidden"
-              : "overflow-x-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              ? "sticky top-0 flex h-screen flex-col justify-center overflow-hidden"
+              : "overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           }
         >
           <motion.div
             ref={trackRef}
             style={isDesktop ? { x: trackX } : undefined}
-            className="flex snap-x snap-mandatory gap-5 px-5 sm:px-8 lg:snap-none lg:gap-8 lg:px-12"
+            className="flex w-max snap-x snap-mandatory gap-5 px-5 sm:px-8 lg:snap-none lg:gap-8 lg:px-12"
           >
             {fromMyWork.map((item) => {
               const { context, body } = parseContextAndBody(item.text);
@@ -140,8 +208,46 @@ const FromMyWorkSection = () => {
               );
             })}
           </motion.div>
+
+          {/* Desktop slide dots inside sticky viewport */}
+          {isDesktop && (
+            <div className="shell mt-8 flex items-center justify-center gap-2">
+              {fromMyWork.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => goToSlide(idx)}
+                  aria-label={`Go to slide ${item.id}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    activeIndex === idx
+                      ? "w-7 bg-[#f2efe9]"
+                      : "w-1.5 bg-white/25 hover:bg-white/50"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Mobile slide dots */}
+      {!isDesktop && (
+        <div className="shell mt-4 flex items-center justify-center gap-2">
+          {fromMyWork.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => goToSlide(idx)}
+              aria-label={`Go to slide ${item.id}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                activeIndex === idx
+                  ? "w-6 bg-[#f2efe9]"
+                  : "w-1.5 bg-white/25 hover:bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 };
