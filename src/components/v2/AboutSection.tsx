@@ -21,13 +21,13 @@ const AboutSection = () => {
       <div className="shell">
         {/* Section Header */}
         <div className="hairline" />
-        <div className="grid grid-cols-12 gap-6 py-8">
-          <div className="col-span-12 lg:col-span-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 py-8">
+          <div className="lg:col-span-3 min-w-0">
             <FadeIn delay={0} y={16}>
               <span className="eyebrow">01 / About</span>
             </FadeIn>
           </div>
-          <div className="col-span-12 lg:col-span-9">
+          <div className="lg:col-span-9 min-w-0">
             <EditorialHeading
               id="about-heading"
               lead="Infrastructure discipline,"
@@ -38,9 +38,9 @@ const AboutSection = () => {
         <div className="hairline" />
 
         {/* Main 12-Col Content */}
-        <div className="mt-16 sm:mt-24 grid grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div className="mt-16 sm:mt-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* Left: Portrait Card */}
-          <div className="col-span-12 lg:col-span-4">
+          <div className="lg:col-span-4 min-w-0">
             <FadeIn delay={0.12} y={24}>
               <div className="group relative aspect-[4/5] rounded-[28px] border border-white/10 overflow-hidden bg-[#0b0b10]">
                 <img
@@ -69,7 +69,7 @@ const AboutSection = () => {
           </div>
 
           {/* Right: Editorial Narrative */}
-          <div className="col-span-12 lg:col-span-8">
+          <div className="lg:col-span-8 min-w-0">
             <FadeIn delay={0.16} y={24}>
               <p
                 className="font-[family-name:var(--font-instrument-serif)] text-[#f2efe9] leading-[1.35] tracking-[-0.015em]"
@@ -98,16 +98,16 @@ const AboutSection = () => {
 
             {/* 4-Column Stat Grid */}
             <FadeIn delay={0.28} y={20}>
-              <div className="mt-12 border-t border-white/10 pt-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div className="mt-12 border-t border-white/10 pt-10 grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-8">
                 {STATS.map((stat) => (
-                  <div key={stat.label}>
-                    <div className="display text-6xl sm:text-7xl lg:text-8xl text-[#f2efe9]">
+                  <div key={stat.label} className="min-w-0">
+                    <div className="display text-5xl sm:text-7xl lg:text-8xl text-[#f2efe9]">
                       {stat.value}
                       {stat.hasPlus && (
                         <span className="grad-text italic">+</span>
                       )}
                     </div>
-                    <div className="eyebrow mt-3">{stat.label}</div>
+                    <div className="eyebrow mt-3 break-words">{stat.label}</div>
                   </div>
                 ))}
               </div>
