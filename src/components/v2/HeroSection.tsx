@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, ArrowDown, ArrowUpRight, Linkedin, Github, X, Menu, Sparkles, Terminal, Layers, Cpu } from "lucide-react";
+import { Download, ArrowDown, Linkedin, Github, X, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 
 /* ─── Nav Data ───────────────────────────────────────────── */
@@ -256,10 +256,7 @@ const HeroSection = () => {
           @media (min-width: 1024px) { .hero-shell { padding-left: 3rem !important; padding-right: 3rem !important; } }
         `}</style>
         <div className="hero-shell w-full" style={{ maxWidth: "92rem", margin: "0 auto" }}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-
-            {/* Left 7 Cols: Editorial Headline + CTAs + Stats */}
-            <div className="lg:col-span-7 min-w-0">
+          <div className="max-w-4xl">
 
               {/* Modern Glass Status Pill */}
               <motion.div
@@ -405,81 +402,6 @@ const HeroSection = () => {
                   </div>
                 ))}
               </motion.div>
-            </div>
-
-            {/* Right 5 Cols: Modern Bento System Card (Desktop) */}
-            <motion.div
-              className="hidden lg:block lg:col-span-5 min-w-0"
-              initial={{ opacity: 0, y: 28, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="relative rounded-[28px] border border-white/12 bg-white/[0.03] backdrop-blur-xl p-7 shadow-[0_24px_80px_rgba(0,0,0,0.55)] overflow-hidden">
-                {/* Top gradient hairline */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-[1.5px]"
-                  style={{ background: "linear-gradient(90deg, transparent, #8f7bff, #ff5c9a, #ffb25c, transparent)" }}
-                />
-
-                {/* Card header */}
-                <div className="flex items-center justify-between gap-3 pb-5 border-b border-white/10">
-                  <div className="flex items-center gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#7cffb2] shadow-[0_0_10px_#7cffb2]" />
-                    <span className="eyebrow text-[#f2efe9]">SYSTEMS SNAPSHOT</span>
-                  </div>
-                  <span className="font-mono text-[10px] tracking-widest text-white/40">BERLIN · UTC+1</span>
-                </div>
-
-                {/* Core capability tiles */}
-                <div className="grid grid-cols-2 gap-3 my-6">
-                  {[
-                    { icon: Sparkles, title: "GenAI & RAG", metric: "25% faster ops", accent: "#8f7bff" },
-                    { icon: Layers, title: "Data Pipelines", metric: "99.9% SLA", accent: "#ff5c9a" },
-                    { icon: Cpu, title: "Triton MLOps", metric: "Quantized CLIP", accent: "#ffb25c" },
-                    { icon: Terminal, title: "Cloud & IaC", metric: "~20% AWS saved", accent: "#60a5fa" },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <div
-                        key={item.title}
-                        className="group rounded-2xl border border-white/10 bg-[#060608]/60 p-4 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.05]"
-                      >
-                        <div className="flex items-center justify-between mb-3">
-                          <span
-                            className="grid h-8 w-8 place-items-center rounded-xl border border-white/10 bg-white/[0.04]"
-                            style={{ color: item.accent }}
-                          >
-                            <Icon className="h-4 w-4" strokeWidth={1.75} />
-                          </span>
-                          <span
-                            className="h-1.5 w-1.5 rounded-full opacity-70 group-hover:opacity-100 transition-opacity"
-                            style={{ background: item.accent }}
-                          />
-                        </div>
-                        <p className="text-sm font-medium text-[#f2efe9]">{item.title}</p>
-                        <p className="font-mono text-[10px] tracking-wider text-white/50 mt-1">{item.metric}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Currently / CTA footer */}
-                <div className="pt-5 border-t border-white/10 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-white/40">Focus</p>
-                    <p className="text-xs text-[#f2efe9]/80 mt-0.5">Production AI &amp; Distributed Data</p>
-                  </div>
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-[#f2efe9] hover:border-white/35 hover:bg-white/10 transition-all"
-                  >
-                    Collaborate <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </div>
-            </motion.div>
-
           </div>
         </div>
       </section>
