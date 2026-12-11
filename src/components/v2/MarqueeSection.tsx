@@ -63,7 +63,13 @@ function ItemList({
 /* ─── MarqueeSection ─────────────────────────────────────────────── */
 const MarqueeSection = () => {
   return (
-    <section className="border-y border-white/10 bg-[#060608]/60 py-8 sm:py-10 backdrop-blur-sm overflow-hidden">
+    <section
+      className="border-y border-white/10 bg-[#060608]/60 py-8 sm:py-10 backdrop-blur-sm overflow-hidden"
+      style={{
+        maskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+        WebkitMaskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+      }}
+    >
       {/* Row 1 — scrolls left */}
       <div className="flex overflow-hidden mb-6 sm:mb-8">
         <div className="flex animate-marquee-left">
