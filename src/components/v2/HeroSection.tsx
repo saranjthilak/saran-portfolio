@@ -46,6 +46,53 @@ const Nav = () => {
     return () => { document.body.style.overflow = ""; };
   }, [menuOpen]);
 
+  // Scroll-spy: keep the sliding nav pill synced with the current section
+  useEffect(() => {
+    const sectionIds = navLinks.map((l) => l.href.slice(1));
+    let raf = 0;
+
+    const updateActive = () => {
+      raf = 0;
+      const scrollY = window.scrollY;
+      if (scrollY < 160) {
+        setActive("#top");
+        return;
+      }
+
+      const nearBottom =
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 80;
+      if (nearBottom) {
+        setActive("#contact");
+        return;
+      }
+
+      const probe = scrollY + window.innerHeight * 0.35;
+      let current = "#top";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + scrollY;
+        if (top <= probe) {
+          current = `#${id}`;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
     <>
       {/* Fixed bar */}
