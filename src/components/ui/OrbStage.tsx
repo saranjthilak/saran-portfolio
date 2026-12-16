@@ -219,6 +219,47 @@ export default function OrbStage() {
     const constellation = new THREE.Group();
     constellation.add(new THREE.LineSegments(linesGeometry, linesMaterial));
     constellation.add(new THREE.Points(pointsGeometry, pointsMaterial));
+
+    // 3D Geodesic Wireframe + Dual Orbiting Gyroscopic Rings
+    const geoCore = new THREE.IcosahedronGeometry(isMobile ? 1.5 : 2.1, 1);
+    const geoWire = new THREE.WireframeGeometry(geoCore);
+    const geoMaterial = new THREE.LineBasicMaterial({
+      color: new THREE.Color("#8f7bff"),
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const geodesicMesh = new THREE.LineSegments(geoWire, geoMaterial);
+
+    const ring1Geo = new THREE.TorusGeometry(isMobile ? 2.1 : 2.9, 0.012, 8, 96);
+    const ring1Mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color("#ff5c9a"),
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+    ring1.rotation.x = Math.PI * 0.38;
+    ring1.rotation.y = Math.PI * 0.16;
+
+    const ring2Geo = new THREE.TorusGeometry(isMobile ? 2.55 : 3.5, 0.01, 8, 96);
+    const ring2Mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color("#ffb25c"),
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+    ring2.rotation.x = -Math.PI * 0.28;
+    ring2.rotation.y = Math.PI * 0.42;
+
+    const geoGroup = new THREE.Group();
+    geoGroup.add(geodesicMesh, ring1, ring2);
+    geoGroup.position.set(isMobile ? 0 : 2.6, isMobile ? 0.2 : 0.1, isMobile ? -3.0 : -1.8);
+    scene.add(geoGroup);
     scene.add(constellation);
 
     // Pointer & scroll state
@@ -269,8 +310,11 @@ export default function OrbStage() {
       scrollState.current += (scrollState.target - scrollState.current) * 0.06;
 
       uniforms.uScroll.value = scrollState.current;
-      linesMaterial.opacity =
-        0.22 * (1 - 0.45 * Math.sin(scrollState.current * Math.PI));
+      const midFade = 1 - 0.45 * Math.sin(scrollState.current * Math.PI);
+      linesMaterial.opacity = 0.22 * midFade;
+      geoMaterial.opacity = 0.16 * midFade;
+      ring1Mat.opacity = 0.22 * midFade;
+      ring2Mat.opacity = 0.16 * midFade;
 
       // Subtle 3D parallax + slow orbital drift
       constellation.rotation.y =
@@ -278,6 +322,15 @@ export default function OrbStage() {
       constellation.rotation.x =
         Math.sin(elapsed * 0.06) * 0.08 + pointer.y * 0.18;
       constellation.position.y = -scrollState.current * 0.6;
+
+      // 3D Geodesic + Gyroscopic Ring choreography
+      geodesicMesh.rotation.y = elapsed * 0.14 + scrollState.current * 1.4;
+      geodesicMesh.rotation.x = elapsed * 0.09 + pointer.y * 0.3;
+      ring1.rotation.z = elapsed * 0.18;
+      ring2.rotation.z = -elapsed * 0.13;
+      geoGroup.position.x = (isMobile ? 0 : 2.6) + pointer.x * 0.45;
+      geoGroup.position.y = (isMobile ? 0.2 : 0.1) - pointer.y * 0.35 - Math.sin(scrollState.current * Math.PI) * 0.5;
+      geoGroup.rotation.y = pointer.x * 0.25;
 
       renderer.render(scene, camera);
     };
@@ -311,6 +364,13 @@ export default function OrbStage() {
       pointsMaterial.dispose();
       linesGeometry.dispose();
       linesMaterial.dispose();
+      geoCore.dispose();
+      geoWire.dispose();
+      geoMaterial.dispose();
+      ring1Geo.dispose();
+      ring1Mat.dispose();
+      ring2Geo.dispose();
+      ring2Mat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
