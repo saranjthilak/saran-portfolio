@@ -60,7 +60,7 @@ export default function TestimonialsSection() {
               y={24}
               className={idx === 1 ? "lg:mt-10" : ""}
             >
-              <article className="panel p-7 sm:p-9 flex flex-col justify-between min-h-[320px]">
+              <article className="panel p-7 sm:p-9 flex flex-col justify-between min-h-[320px] transition-all duration-300 hover:-translate-y-1.5 hover:border-white/25">
                 <div>
                   <span
                     aria-hidden="true"

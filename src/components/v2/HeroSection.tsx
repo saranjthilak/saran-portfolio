@@ -432,9 +432,12 @@ const HeroSection = () => {
                   { value: "10+", label: "YEARS EXP", shortLabel: "YEARS EXP" },
                   { value: "2",   label: "IEEE PAPERS", shortLabel: "IEEE PAPERS" },
                   { value: "5+",  label: "CERTIFICATIONS", shortLabel: "CERTS" },
-                ].map((stat) => (
-                  <div
+                ].map((stat, idx) => (
+                  <motion.div
                     key={stat.label}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.65, delay: 0.52 + idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
                     className="flex flex-col gap-1.5 border-l border-white/20 pl-3 sm:pl-5 min-w-0"
                   >
                     <span
@@ -446,7 +449,7 @@ const HeroSection = () => {
                       <span className="sm:hidden">{stat.shortLabel}</span>
                       <span className="hidden sm:inline">{stat.label}</span>
                     </span>
-                  </div>
+                  </motion.div>
                 ))}
               </motion.div>
           </div>
@@ -458,7 +461,15 @@ const HeroSection = () => {
         className="absolute bottom-0 left-0 right-0 flex justify-between items-center px-5 sm:px-8 lg:px-12 py-4"
         style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
       >
-        <span className="eyebrow text-[9px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.22em] whitespace-nowrap" style={{ color: "#8f8c99" }}>
+        <span className="inline-flex items-center gap-2 eyebrow text-[9px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.22em] whitespace-nowrap" style={{ color: "#8f8c99" }}>
+          <motion.span
+            aria-hidden="true"
+            animate={{ y: [0, 3, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            className="inline-flex"
+          >
+            <ArrowDown className="h-3 w-3" />
+          </motion.span>
           SCROLL TO EXPLORE
         </span>
         <a
