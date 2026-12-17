@@ -293,6 +293,12 @@ const HeroSection = () => {
       {/* ── Navigation ── */}
       <Nav />
 
+      {/* Subtle left readability scrim over 3D background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-full lg:w-3/4 bg-gradient-to-r from-[#060608]/80 via-[#060608]/40 to-transparent z-[1]"
+      />
+
       {/* ── Hero Content ── */}
       <section
         className="relative z-10 flex-1 flex items-center pt-28 pb-20"
@@ -305,27 +311,31 @@ const HeroSection = () => {
         <div className="hero-shell w-full" style={{ maxWidth: "92rem", margin: "0 auto" }}>
           <div className="max-w-4xl">
 
-              {/* Modern Glass Status Pill */}
-              <motion.div
-                className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/12 bg-white/[0.04] backdrop-blur-md mb-8"
+              {/* Interactive Glass Status Pill */}
+              <motion.a
+                href="#contact"
+                className="group inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md mb-8 hover:border-white/30 hover:bg-white/[0.08] transition-all duration-200"
                 variants={fadeUp(0.1)}
                 initial="hidden"
                 animate="visible"
               >
-                <span className="pulse-dot" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#7cffb2] pulse-dot" aria-hidden="true" />
                 <span
                   className="eyebrow"
-                  style={{ color: "#c4c1cc" }}
+                  style={{ color: "#d4d1dc" }}
                 >
                   DATA ENGINEER &amp; GENAI SPECIALIST · BERLIN
                 </span>
-              </motion.div>
+                <span className="font-mono text-[10px] text-white/40 group-hover:text-white/80 transition-colors">
+                  ↗
+                </span>
+              </motion.a>
 
               {/* H1 — masked staggered line reveal */}
               <h1
                 className="display"
                 style={{
-                  fontSize: "clamp(3.25rem, 6.4vw, 6rem)",
+                  fontSize: "clamp(3.4rem, 6.8vw, 6.4rem)",
                   color: "#f2efe9",
                   maxWidth: "14ch",
                 }}
@@ -349,10 +359,18 @@ const HeroSection = () => {
                   >
                     I build{" "}
                     <em
-                      className="grad-text not-italic"
+                      className="grad-text not-italic relative inline-block"
                       style={{ fontStyle: "italic" }}
                     >
                       intelligent
+                      <motion.span
+                        aria-hidden="true"
+                        className="absolute left-0 right-0 -bottom-1 h-[2px] rounded-full"
+                        style={{ background: "linear-gradient(90deg, #8f7bff, #ff5c9a, #ffb25c)" }}
+                        initial={{ scaleX: 0, originX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.8, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
+                      />
                     </em>{" "}
                     things.
                   </motion.span>
@@ -363,7 +381,7 @@ const HeroSection = () => {
               <motion.p
                 className="mt-6 text-base sm:text-lg max-w-xl leading-relaxed"
                 style={{
-                  color: "rgba(242,239,233,0.68)",
+                  color: "rgba(242,239,233,0.70)",
                   fontFamily: "var(--font-space-grotesk, sans-serif)",
                 }}
                 variants={fadeUp(0.3)}
@@ -374,16 +392,37 @@ const HeroSection = () => {
                 into resilient, production-grade systems.
               </motion.p>
 
+              {/* High-signal Capability Pills */}
+              <motion.div
+                className="mt-5 flex flex-wrap items-center gap-2"
+                variants={fadeUp(0.36)}
+                initial="hidden"
+                animate="visible"
+              >
+                {["RAG Systems", "Airflow ETL", "Triton MLOps", "Terraform Cloud"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white/10 bg-white/[0.025] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-white/65"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </motion.div>
+
               {/* CTA Row */}
               <motion.div
-                className="flex flex-wrap items-center gap-3.5 sm:gap-4 mt-9"
-                variants={fadeUp(0.4)}
+                className="flex flex-wrap items-center gap-3.5 sm:gap-4 mt-8"
+                variants={fadeUp(0.42)}
                 initial="hidden"
                 animate="visible"
               >
                 {/* Primary */}
-                <a href="#projects" className="btn-primary">
-                  Explore my work <ArrowDown size={15} />
+                <a
+                  href="#projects"
+                  className="group btn-primary shadow-[0_0_28px_rgba(143,123,255,0.18)] hover:shadow-[0_0_36px_rgba(255,92,154,0.28)]"
+                >
+                  Explore my work{" "}
+                  <ArrowDown size={15} className="transition-transform duration-200 group-hover:translate-y-0.5" />
                 </a>
 
                 {/* Ghost — resume */}
