@@ -1,403 +1,114 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const PALETTE = [
-  new THREE.Color("#8f7bff"), // violet
-  new THREE.Color("#ff5c9a"), // rose
-  new THREE.Color("#ffb25c"), // amber
-  new THREE.Color("#60a5fa"), // cyan
-];
-
-const POINT_VERTEX_SHADER = /* glsl */ `
-  attribute float aSize;
-  attribute float aPhase;
-  attribute vec3 aColor;
-
-  uniform float uTime;
-  uniform float uPixelRatio;
-  uniform float uScroll;
-
-  varying vec3 vColor;
-  varying float vAlpha;
-
+const vertexShader = `
+  uniform float time;
+  varying vec3 point;
   void main() {
-    vColor = aColor;
-
-    vec3 pos = position;
-    // Gentle 3D organic wave drift
-    pos.x += sin(uTime * 0.35 + aPhase + pos.y * 0.45) * 0.18;
-    pos.y += cos(uTime * 0.28 + aPhase * 1.3 + pos.x * 0.4) * 0.18;
-    pos.z += sin(uTime * 0.22 + aPhase * 0.7) * 0.14;
-
-    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    float dist = -mvPosition.z;
-
-    // Depth fade so distant nodes stay subtle and foreground text remains crisp
-    float depthFade = smoothstep(14.0, 2.5, dist);
-    // Subtle pulse per node
-    float pulse = 0.75 + 0.25 * sin(uTime * 1.1 + aPhase * 2.0);
-    // Dim slightly in mid-scroll sections so body copy stays effortlessly readable
-    float scrollDim = 1.0 - 0.32 * sin(uScroll * 3.14159);
-
-    vAlpha = depthFade * pulse * scrollDim * 0.85;
-    gl_PointSize = aSize * uPixelRatio * (18.0 / max(dist, 1.5));
-    gl_Position = projectionMatrix * mvPosition;
+    vec3 p = normalize(position);
+    vec3 q = p * 4.0 + time * vec3(.55,-.42,.36);
+    q += .8 * sin(q.zxy + time * .3);
+    float swell = dot(sin(q) * cos(q.yzx), vec3(.068));
+    float ripples = dot(sin(q * 2.4 + sin(q.yzx)), vec3(.017));
+    ripples += .009 * sin(4. * q.x + q.y) * cos(4. * q.z - time);
+    point = (modelViewMatrix * vec4(p * (1. + swell + ripples), 1.)).xyz;
+    gl_Position = projectionMatrix * vec4(point, 1.);
   }
 `;
 
-const POINT_FRAGMENT_SHADER = /* glsl */ `
-  varying vec3 vColor;
-  varying float vAlpha;
-
+const fragmentShader = `
+  varying vec3 point;
   void main() {
-    vec2 uv = gl_PointCoord - vec2(0.5);
-    float d = length(uv);
-    if (d > 0.5) discard;
-
-    // Soft glowing core + smooth bokeh halo
-    float core = smoothstep(0.5, 0.06, d);
-    float hot = smoothstep(0.2, 0.0, d) * 0.55;
-    vec3 col = mix(vColor, vec3(1.0), hot);
-
-    gl_FragColor = vec4(col, core * vAlpha);
+    vec3 n = normalize(cross(dFdx(point), dFdy(point)));
+    vec3 r = reflect(vec3(0.,0.,-1.), n);
+    float h = .52 * point.y + .30 * point.x + .31 * r.y + .18 * r.x;
+    vec3 c = mix(vec3(.045,.021,.16), vec3(.37,.25,.99), smoothstep(-.32,.18,h));
+    c = mix(c,vec3(1.,.21,.56),smoothstep(.16,.50,h));
+    c = mix(c,vec3(1.,.76,.32),smoothstep(.49,.8,h));
+    float rim = pow(1.-max(n.z,0.), 2.);
+    c += rim * vec3(.52,.69,.95);
+    c += vec3(.32,.52,.96) * pow(max(0.,-r.y),6.) * .64;
+    c += vec3(1.,.87,.93) * (pow(max(0.,dot(r,normalize(vec3(.54,.8,.28)))),22.) +
+      .82 * pow(max(0.,dot(r,normalize(vec3(-.65,.76,-.15)))),30.));
+    gl_FragColor = vec4(c,1.);
   }
 `;
 
 export default function OrbStage() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [useFallback, setUseFallback] = useState(false);
-
+  const holder = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setUseFallback(true);
-      return;
-    }
-
-    const container = containerRef.current;
-    if (!container) return;
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
-      setUseFallback(true);
-      return;
-    }
-
-    const width = window.innerWidth || container.clientWidth;
-    const height = window.innerHeight || container.clientHeight;
-    const pixelRatio = Math.min(window.devicePixelRatio, 2);
-
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(width, height);
-    renderer.domElement.style.display = "block";
-    renderer.domElement.style.width = "100%";
-    renderer.domElement.style.height = "100%";
-    container.appendChild(renderer.domElement);
-
+    const stage = holder.current!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+    if (!context) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 50);
-    camera.position.set(0, 0, 7.5);
+    const camera = new THREE.OrthographicCamera(-1.2,1.2,1.2,-1.2,.1,8);
+    camera.position.z = 3;
+    const geometry = new THREE.IcosahedronGeometry(1, 96);
+    const time = { value: 0 };
+    const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { time } });
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    stage.append(canvas);
+    stage.classList.add("rendered");
 
-    const isMobile = window.innerWidth < 768;
-    const nodeCount = isMobile ? 130 : 230;
-    const spreadX = isMobile ? 7.5 : 13.5;
-    const spreadY = isMobile ? 9.5 : 8.5;
-    const spreadZ = 7.0;
-    const linkDistance = isMobile ? 1.85 : 2.15;
-
-    // Generate 3D constellation nodes
-    const basePositions = new Float32Array(nodeCount * 3);
-    const colors = new Float32Array(nodeCount * 3);
-    const sizes = new Float32Array(nodeCount);
-    const phases = new Float32Array(nodeCount);
-
-    for (let i = 0; i < nodeCount; i++) {
-      const i3 = i * 3;
-      basePositions[i3] = (Math.random() - 0.5) * spreadX;
-      basePositions[i3 + 1] = (Math.random() - 0.5) * spreadY;
-      basePositions[i3 + 2] = (Math.random() - 0.5) * spreadZ - 0.5;
-
-      const c = PALETTE[i % PALETTE.length];
-      colors[i3] = c.r;
-      colors[i3 + 1] = c.g;
-      colors[i3 + 2] = c.b;
-
-      sizes[i] = 1.4 + Math.random() * 2.2;
-      phases[i] = Math.random() * Math.PI * 2;
-    }
-
-    const pointsGeometry = new THREE.BufferGeometry();
-    pointsGeometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(basePositions, 3)
-    );
-    pointsGeometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
-    pointsGeometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
-    pointsGeometry.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
-
-    const uniforms = {
-      uTime: { value: 0 },
-      uPixelRatio: { value: pixelRatio },
-      uScroll: { value: 0 },
-    };
-
-    const pointsMaterial = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader: POINT_VERTEX_SHADER,
-      fragmentShader: POINT_FRAGMENT_SHADER,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    // Build static-topology neural edges between nearby nodes
-    const edgePositions: number[] = [];
-    const edgeColors: number[] = [];
-    const maxDistSq = linkDistance * linkDistance;
-
-    for (let i = 0; i < nodeCount; i++) {
-      const ix = basePositions[i * 3];
-      const iy = basePositions[i * 3 + 1];
-      const iz = basePositions[i * 3 + 2];
-
-      let linksForNode = 0;
-      for (let j = i + 1; j < nodeCount && linksForNode < 3; j++) {
-        const dx = ix - basePositions[j * 3];
-        const dy = iy - basePositions[j * 3 + 1];
-        const dz = iz - basePositions[j * 3 + 2];
-        const dSq = dx * dx + dy * dy + dz * dz;
-
-        if (dSq < maxDistSq) {
-          linksForNode++;
-          edgePositions.push(
-            ix,
-            iy,
-            iz,
-            basePositions[j * 3],
-            basePositions[j * 3 + 1],
-            basePositions[j * 3 + 2]
-          );
-
-          const fade = 1 - Math.sqrt(dSq) / linkDistance;
-          const cr = (colors[i * 3] + colors[j * 3]) * 0.5 * fade;
-          const cg = (colors[i * 3 + 1] + colors[j * 3 + 1]) * 0.5 * fade;
-          const cb = (colors[i * 3 + 2] + colors[j * 3 + 2]) * 0.5 * fade;
-
-          edgeColors.push(cr, cg, cb, cr, cg, cb);
-        }
+    let frame = 0;
+    let last = 0;
+    let x = 0, y = 0;
+    function draw(now: number) {
+      if (!motion.matches) {
+        time.value += Math.min(now - last, 50) / 1000;
+        mesh.rotation.y = time.value * .14 + x;
+        mesh.rotation.x = time.value * .09 + y;
+        frame = requestAnimationFrame(draw);
       }
-    }
-
-    const linesGeometry = new THREE.BufferGeometry();
-    linesGeometry.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(edgePositions, 3)
-    );
-    linesGeometry.setAttribute(
-      "color",
-      new THREE.Float32BufferAttribute(edgeColors, 3)
-    );
-
-    const linesMaterial = new THREE.LineBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const constellation = new THREE.Group();
-    constellation.add(new THREE.LineSegments(linesGeometry, linesMaterial));
-    constellation.add(new THREE.Points(pointsGeometry, pointsMaterial));
-
-    // 3D Geodesic Wireframe + Dual Orbiting Gyroscopic Rings
-    const geoCore = new THREE.IcosahedronGeometry(isMobile ? 1.5 : 2.1, 1);
-    const geoWire = new THREE.WireframeGeometry(geoCore);
-    const geoMaterial = new THREE.LineBasicMaterial({
-      color: new THREE.Color("#8f7bff"),
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const geodesicMesh = new THREE.LineSegments(geoWire, geoMaterial);
-
-    const ring1Geo = new THREE.TorusGeometry(isMobile ? 2.1 : 2.9, 0.012, 8, 96);
-    const ring1Mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color("#ff5c9a"),
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-    ring1.rotation.x = Math.PI * 0.38;
-    ring1.rotation.y = Math.PI * 0.16;
-
-    const ring2Geo = new THREE.TorusGeometry(isMobile ? 2.55 : 3.5, 0.01, 8, 96);
-    const ring2Mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color("#ffb25c"),
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.x = -Math.PI * 0.28;
-    ring2.rotation.y = Math.PI * 0.42;
-
-    const geoGroup = new THREE.Group();
-    geoGroup.add(geodesicMesh, ring1, ring2);
-    geoGroup.position.set(isMobile ? 0 : 2.6, isMobile ? 0.2 : 0.1, isMobile ? -3.0 : -1.8);
-    scene.add(geoGroup);
-    scene.add(constellation);
-
-    // Pointer & scroll state
-    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
-    const scrollState = { target: 0, current: 0 };
-
-    const onPointerMove = (e: PointerEvent) => {
-      pointer.targetX = e.clientX / window.innerWidth - 0.5;
-      pointer.targetY = e.clientY / window.innerHeight - 0.5;
-    };
-
-    const onScroll = () => {
-      const el = document.documentElement;
-      const max = el.scrollHeight - el.clientHeight;
-      scrollState.target =
-        max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    };
-
-    const onResize = () => {
-      const w = window.innerWidth || container.clientWidth;
-      const h = window.innerHeight || container.clientHeight;
-      const pr = Math.min(window.devicePixelRatio, 2);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(pr);
-      renderer.setSize(w, h);
-      uniforms.uPixelRatio.value = pr;
-    };
-
-    const onContextLost = (e: Event) => {
-      e.preventDefault();
-      setUseFallback(true);
-    };
-
-    let rafId = 0;
-    let isHidden = document.hidden;
-    const clock = new THREE.Clock();
-
-    const animate = () => {
-      if (isHidden) return;
-      rafId = requestAnimationFrame(animate);
-
-      const elapsed = clock.getElapsedTime();
-      uniforms.uTime.value = elapsed;
-
-      pointer.x += (pointer.targetX - pointer.x) * 0.04;
-      pointer.y += (pointer.targetY - pointer.y) * 0.04;
-      scrollState.current += (scrollState.target - scrollState.current) * 0.06;
-
-      uniforms.uScroll.value = scrollState.current;
-      const midFade = 1 - 0.45 * Math.sin(scrollState.current * Math.PI);
-      linesMaterial.opacity = 0.22 * midFade;
-      geoMaterial.opacity = 0.16 * midFade;
-      ring1Mat.opacity = 0.22 * midFade;
-      ring2Mat.opacity = 0.16 * midFade;
-
-      // Subtle 3D parallax + slow orbital drift
-      constellation.rotation.y =
-        elapsed * 0.035 + pointer.x * 0.22 + scrollState.current * 0.35;
-      constellation.rotation.x =
-        Math.sin(elapsed * 0.06) * 0.08 + pointer.y * 0.18;
-      constellation.position.y = -scrollState.current * 0.6;
-
-      // 3D Geodesic + Gyroscopic Ring choreography
-      geodesicMesh.rotation.y = elapsed * 0.14 + scrollState.current * 1.4;
-      geodesicMesh.rotation.x = elapsed * 0.09 + pointer.y * 0.3;
-      ring1.rotation.z = elapsed * 0.18;
-      ring2.rotation.z = -elapsed * 0.13;
-      geoGroup.position.x = (isMobile ? 0 : 2.6) + pointer.x * 0.45;
-      geoGroup.position.y = (isMobile ? 0.2 : 0.1) - pointer.y * 0.35 - Math.sin(scrollState.current * Math.PI) * 0.5;
-      geoGroup.rotation.y = pointer.x * 0.25;
-
+      last = now;
       renderer.render(scene, camera);
-    };
-
-    const onVisibilityChange = () => {
-      isHidden = document.hidden;
-      if (!isHidden) {
-        clock.getDelta();
-        animate();
-      } else {
-        cancelAnimationFrame(rafId);
-      }
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
-    onScroll();
-    animate();
-
+    }
+    function scroll() {
+      const progress = Math.min(1, Math.max(0, window.scrollY / innerHeight * 1.2));
+      stage.style.opacity = String(1 - progress * .82);
+      stage.style.transform = motion.matches ? "" : "translateX(" + progress * 34 + "%)";
+    }
+    function refresh() {
+      cancelAnimationFrame(frame);
+      scroll();
+      if (!document.hidden) draw(performance.now());
+    }
+    function pointer(event: PointerEvent) {
+      x = (event.clientX / innerWidth - .5) * .22;
+      y = (event.clientY / innerHeight - .5) * .22;
+    }
+    const observer = new ResizeObserver(() => {
+      const size = Math.min(1280, stage.clientWidth * devicePixelRatio);
+      renderer.setSize(size, size, false);
+      refresh();
+    });
+    observer.observe(stage);
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("pointermove", pointer);
+    motion.addEventListener("change", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    refresh();
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
-      pointsGeometry.dispose();
-      pointsMaterial.dispose();
-      linesGeometry.dispose();
-      linesMaterial.dispose();
-      geoCore.dispose();
-      geoWire.dispose();
-      geoMaterial.dispose();
-      ring1Geo.dispose();
-      ring1Mat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
+      observer.disconnect();
+      window.removeEventListener("pointermove", pointer);
+      window.removeEventListener("scroll", scroll);
+      motion.removeEventListener("change", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      cancelAnimationFrame(frame);
+      geometry.dispose();
+      material.dispose();
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      canvas.remove();
+      stage.classList.remove("rendered");
     };
   }, []);
-
-  return (
-    <div
-      data-testid="orb-stage"
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 h-screen w-screen overflow-hidden z-0"
-    >
-      {/* Subtle ambient editorial glow behind the 3D neural constellation */}
-      <div
-        className="absolute inset-0 opacity-45"
-        style={{
-          background:
-            "radial-gradient(circle at 75% 22%, rgba(143,123,255,0.16) 0%, transparent 45%), radial-gradient(circle at 22% 78%, rgba(255,92,154,0.11) 0%, transparent 48%), radial-gradient(circle at 50% 50%, rgba(96,165,250,0.06) 0%, transparent 60%)",
-        }}
-      />
-      {useFallback ? (
-        <div className="orb-fallback" />
-      ) : (
-        <div ref={containerRef} className="w-full h-full" />
-      )}
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060608] to-transparent" />
-    </div>
-  );
+  return <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
+    <div className="liquid-orb" ref={holder} />
+  </div>;
 }
