@@ -95,16 +95,9 @@ const Nav = () => {
 
   return (
     <>
-      {/* Fixed bar */}
+      {/* Hero navigation */}
       <nav
-        className="fixed top-0 left-0 right-0 h-20 z-50 flex items-center justify-between px-5 sm:px-8 lg:px-12"
-        style={{
-          background: "rgba(6,6,8,0.80)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          borderBottom: "1px solid rgba(255,255,255,0.07)",
-        }}
-      >
+        className="absolute top-0 inset-x-0 h-20 z-50 flex items-center justify-between px-5 sm:px-8 lg:px-12" aria-label="Primary">
         {/* Brand */}
         <a
           href="#top"
@@ -123,7 +116,7 @@ const Nav = () => {
             Saran
           </span>
           <span
-            className="text-[18px] text-[#f2efe9]/70 leading-none italic"
+            className="-ml-2 text-[18px] text-[#f2efe9]/70 leading-none italic"
             style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)" }}
           >
             Jaya Thilak
@@ -147,16 +140,16 @@ const Nav = () => {
                 key={link.href}
                 href={link.href}
                 onClick={() => setActive(link.href)}
-                className="relative px-3.5 py-1.5 text-xs font-medium uppercase tracking-widest rounded-full transition-colors duration-150"
+                className="relative isolate px-4 py-2 text-[13px] font-medium rounded-full transition-colors duration-150"
                 style={{
-                  color: isActive ? "#ffffff" : "rgba(255,255,255,0.60)",
+                  color: isActive ? "#060608" : "rgba(255,255,255,0.60)",
                 }}
               >
                 {isActive && (
                   <motion.span
                     layoutId="hero-nav-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-white/12 border border-white/15 -z-10"
+                    className="absolute inset-0 rounded-full bg-[#f2efe9] -z-10"
                   />
                 )}
                 {link.label}
@@ -293,28 +286,12 @@ const HeroSection = () => {
       {/* ── Navigation ── */}
       <Nav />
 
-      {/* Subtle left readability scrim over 3D background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-full lg:w-3/4 bg-gradient-to-r from-[#060608]/80 via-[#060608]/40 to-transparent z-[1]"
-      />
-
-      {/* ── Hero Content ── */}
-      <section
-        className="relative z-10 flex-1 flex items-center pt-28 pb-20"
-        style={{ maxWidth: "92rem", margin: "0 auto", width: "100%", padding: "7rem 1.25rem 5.5rem" }}
-      >
-        <style>{`
-          @media (min-width: 640px)  { .hero-shell { padding-left: 2rem !important; padding-right: 2rem !important; } }
-          @media (min-width: 1024px) { .hero-shell { padding-left: 3rem !important; padding-right: 3rem !important; } }
-        `}</style>
-        <div className="hero-shell w-full" style={{ maxWidth: "92rem", margin: "0 auto" }}>
-          <div className="max-w-4xl">
-
-              {/* Interactive Glass Status Pill */}
+      <section className="relative z-10 flex flex-1 items-center mx-auto w-full max-w-[92rem] px-5 sm:px-8 lg:px-12 pt-28 pb-28">
+        <div className="w-full">
+          <div className="relative">
               <motion.a
                 href="#contact"
-                className="group inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md mb-8 hover:border-white/30 hover:bg-white/[0.08] transition-all duration-200"
+                className="inline-flex items-center gap-3 mb-7 hover:opacity-80"
                 variants={fadeUp(0.1)}
                 initial="hidden"
                 animate="visible"
@@ -324,21 +301,13 @@ const HeroSection = () => {
                   className="eyebrow"
                   style={{ color: "#d4d1dc" }}
                 >
-                  DATA ENGINEER &amp; GENAI SPECIALIST · BERLIN
-                </span>
-                <span className="font-mono text-[10px] text-white/40 group-hover:text-white/80 transition-colors">
-                  ↗
+                  DATA ENGINEER &amp; GENAI SPECIALIST <span className="text-white/50"> / Berlin, Germany</span>
                 </span>
               </motion.a>
 
               {/* H1 — masked staggered line reveal */}
               <h1
-                className="display"
-                style={{
-                  fontSize: "clamp(3.4rem, 6.8vw, 6.4rem)",
-                  color: "#f2efe9",
-                  maxWidth: "14ch",
-                }}
+                className="display text-[clamp(3rem,13vw,6rem)] sm:text-[min(10.4vw,9.6rem)]"
               >
                 <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
                   <motion.span
@@ -347,7 +316,7 @@ const HeroSection = () => {
                     animate={{ y: "0%", opacity: 1 }}
                     transition={{ duration: 0.85, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    Hello, I&apos;m Saran.
+                    Hello, I’m Saran.
                   </motion.span>
                 </span>
                 <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
@@ -358,20 +327,7 @@ const HeroSection = () => {
                     transition={{ duration: 0.85, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   >
                     I build{" "}
-                    <em
-                      className="grad-text not-italic relative inline-block"
-                      style={{ fontStyle: "italic" }}
-                    >
-                      intelligent
-                      <motion.span
-                        aria-hidden="true"
-                        className="absolute left-0 right-0 -bottom-1 h-[2px] rounded-full"
-                        style={{ background: "linear-gradient(90deg, #8f7bff, #ff5c9a, #ffb25c)" }}
-                        initial={{ scaleX: 0, originX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 0.8, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
-                      />
-                    </em>{" "}
+                    <em className="grad-text italic">intelligent</em>{" "}
                     things.
                   </motion.span>
                 </span>
@@ -379,7 +335,7 @@ const HeroSection = () => {
 
               {/* Subtitle */}
               <motion.p
-                className="mt-6 text-base sm:text-lg max-w-xl leading-relaxed"
+                className="mt-10 lg:mt-14 text-base sm:text-lg max-w-[32rem] lg:w-1/2"
                 style={{
                   color: "rgba(242,239,233,0.70)",
                   fontFamily: "var(--font-space-grotesk, sans-serif)",
@@ -392,26 +348,9 @@ const HeroSection = () => {
                 into resilient, production-grade systems.
               </motion.p>
 
-              {/* High-signal Capability Pills */}
-              <motion.div
-                className="mt-5 flex flex-wrap items-center gap-2"
-                variants={fadeUp(0.36)}
-                initial="hidden"
-                animate="visible"
-              >
-                {["RAG Systems", "Airflow ETL", "Triton MLOps", "Terraform Cloud"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-white/10 bg-white/[0.025] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-white/65"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </motion.div>
-
               {/* CTA Row */}
               <motion.div
-                className="flex flex-wrap items-center gap-3.5 sm:gap-4 mt-8"
+                className="hero-actions flex flex-wrap items-center gap-3 mt-8"
                 variants={fadeUp(0.42)}
                 initial="hidden"
                 animate="visible"
@@ -462,7 +401,7 @@ const HeroSection = () => {
 
               {/* Stats Row — crisp 3-col on mobile, relaxed flex on sm+ */}
               <motion.div
-                className="mt-10 grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:gap-12 pt-8 border-t border-white/10"
+                className="mt-10 grid grid-cols-3 gap-4 sm:flex sm:gap-9 lg:absolute lg:right-0 lg:bottom-0"
                 variants={fadeUp(0.5)}
                 initial="hidden"
                 animate="visible"
@@ -477,7 +416,7 @@ const HeroSection = () => {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.65, delay: 0.52 + idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex flex-col gap-1.5 border-l border-white/20 pl-3 sm:pl-5 min-w-0"
+                    className="flex flex-col gap-1.5 border-l border-white/20 pl-3 sm:pl-4 min-w-0"
                   >
                     <span
                       className="display text-3xl sm:text-5xl text-[#f2efe9] leading-none"
@@ -497,7 +436,7 @@ const HeroSection = () => {
 
       {/* ── Bottom strip ── */}
       <div
-        className="absolute bottom-0 left-0 right-0 flex justify-between items-center px-5 sm:px-8 lg:px-12 py-4"
+        className="absolute bottom-0 inset-x-5 sm:inset-x-8 lg:inset-x-12 flex justify-between items-center py-5"
         style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
       >
         <span className="inline-flex items-center gap-2 eyebrow text-[9px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.22em] whitespace-nowrap" style={{ color: "#8f8c99" }}>
@@ -513,7 +452,7 @@ const HeroSection = () => {
         </span>
         <a
           href="mailto:saranjthilak@gmail.com"
-          className="eyebrow text-[9px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.22em] whitespace-nowrap hover:text-[#f2efe9] transition-colors"
+          className="hidden sm:block eyebrow text-[11px] tracking-[0.22em] whitespace-nowrap hover:text-[#f2efe9] transition-colors"
           style={{ color: "#8f8c99", textDecoration: "none" }}
         >
           SARANJTHILAK@GMAIL.COM ↗

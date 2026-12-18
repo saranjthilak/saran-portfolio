@@ -328,6 +328,36 @@
   background: radial-gradient(ellipse at 70% 6%, #fff3a4, #ff468e 21%, #6345ff 48%, #160942 75%, #85bcff);
   box-shadow: inset 0 0 20px #ffffffab;
 }
+#top h1 .grad-text {
+  animation: none;
+  background-size: 145% 100%;
+}
+@media (max-width: 639px) {
+  #top .hero-actions {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+  #top .hero-actions .btn-primary,
+  #top .hero-actions .btn-ghost {
+    grid-column: span 2;
+    justify-content: center;
+  }
+  #top .hero-actions a[aria-label] { justify-self: center; }
+}
+@media (min-width: 370px) and (max-width: 639px) {
+  #top .hero-actions .btn-primary,
+  #top .hero-actions .btn-ghost {
+    grid-column: auto;
+    padding-inline: .8rem;
+    font-size: .8rem;
+  }
+  #top .hero-actions a[aria-label] { justify-self: start; }
+  #top .hero-actions a[aria-label="LinkedIn"] { justify-self: end; }
+}
 @media (max-width: 900px) {
   .liquid-orb { width: 75vw; left: 81%; top: 28%; filter: opacity(.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #top [style*="opacity"] { opacity: 1 !important; transform: none !important; }
 }
