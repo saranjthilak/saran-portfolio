@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Space_Grotesk, JetBrains_Mono, Kanit, Bebas_Neue, Instrument_Serif } from 'next/font/google';
+import { Geist, Geist_Mono, Kanit, Bebas_Neue, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { SITE_URL } from '@/lib/constants';
 
@@ -8,13 +8,13 @@ import PageTransition from "@/components/ui/page-transition";
 import CustomCursor from "@/components/ui/CustomCursor";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = Geist({
   subsets: ['latin'],
   variable: '--font-space-grotesk',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
   display: 'swap',
