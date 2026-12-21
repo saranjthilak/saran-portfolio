@@ -306,8 +306,11 @@
   position: absolute;
   width: min(48vw, 86svh, 52rem);
   aspect-ratio: 1;
-  left: 75%;
-  top: 35%;
+  --contact-focus: 0;
+  --origin-x: 75%;
+  --origin-y: 35%;
+  left: calc(var(--origin-x) + (50% - var(--origin-x)) * var(--contact-center, 0));
+  top: calc(var(--origin-y) + (50% - var(--origin-y)) * var(--contact-descent, 0));
   translate: -50% -50%;
   border-radius: 50%;
   background: radial-gradient(closest-side, #6941ff66, transparent);
@@ -319,8 +322,23 @@
   background: radial-gradient(ellipse, #7545ff52, transparent 69%);
   z-index: -1;
 }
+.liquid-orb::after {
+  content: "";
+  position: absolute;
+  inset: -38%;
+  z-index: -1;
+  opacity: var(--contact-focus);
+  background:
+    radial-gradient(ellipse at 60% 40%, #ff50998c, transparent 48%),
+    radial-gradient(ellipse at 42% 57%, #6745ffcc, transparent 58%);
+}
+#contact .eyebrow { color: #fff; text-shadow: 0 1px 5px #060608, 0 0 12px #060608; }
+#contact-heading { filter: drop-shadow(0 3px 10px #060608cc); }
+#contact .btn-ghost { background-color: #0b0b16b8; }
+#contact .btn-ghost:hover { background-color: #272537; }
 .liquid-orb canvas { width: 100%; height: 100%; }
-.liquid-orb:not(.rendered)::after {
+.liquid-orb:not(.rendered)::before {
+  z-index: 0;
   content: "";
   position: absolute;
   inset: 9%;
@@ -356,7 +374,7 @@
   #top .hero-actions a[aria-label="LinkedIn"] { justify-self: end; }
 }
 @media (max-width: 900px) {
-  .liquid-orb { width: 75vw; left: 81%; top: 28%; filter: opacity(.6); }
+  .liquid-orb { width: 75vw; --origin-x: 81%; --origin-y: 28%; filter: opacity(calc(.6 + .25 * var(--contact-focus))); }
 }
 @media (prefers-reduced-motion: reduce) {
   #top [style*="opacity"] { opacity: 1 !important; transform: none !important; }

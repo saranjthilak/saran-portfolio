@@ -41,9 +41,76 @@ export default function OrbStage() {
   useEffect(() => {
     const stage = holder.current!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const contact = document.getElementById("contact");
+    let entry = 0;
+    let target = 0;
+    let progress = 0;
+    let travelFrame = 0;
+    let previousTime = 0;
+
+    function ease(value: number) {
+      const f = Math.min(1, Math.max(0, value));
+      return f * f * (3 - 2 * f);
+    }
+
+    function placeOrb() {
+      // Overlap the end of the descent with the turn toward the center.
+      const descent = ease(entry / .58);
+      const center = ease((entry - .38) / .62);
+      const glow = ease(entry);
+      stage.style.setProperty("--contact-descent", String(descent));
+      stage.style.setProperty("--contact-center", String(center));
+      stage.style.setProperty("--contact-focus", String(glow));
+      stage.style.opacity = String(1 - progress * .82 + glow * .44);
+      stage.style.transform = motion.matches ? "" : "translateX(" + progress * 34 * (1 - center) + "%)";
+    }
+
+    function travel(now: number) {
+      const dt = Math.min(50, Math.max(0, now - previousTime));
+      previousTime = now;
+      // Dampen wheel and anchor jumps before evaluating the path.
+      entry += (target - entry) * (1 - Math.exp(-dt / 155));
+      if (Math.abs(target - entry) < .001) entry = target;
+      placeOrb();
+      travelFrame = entry === target ? 0 : requestAnimationFrame(travel);
+    }
+
+    function scroll() {
+      progress = Math.min(1, Math.max(0, window.scrollY / innerHeight * 1.2));
+      const bounds = contact?.getBoundingClientRect();
+      const top = bounds?.top ?? innerHeight;
+      const distance = Math.min(innerHeight * .96, (bounds?.height ?? innerHeight) * .85);
+      target = Math.min(1, Math.max(0, (innerHeight - top) / Math.max(1, distance)));
+      if (motion.matches) {
+        cancelAnimationFrame(travelFrame);
+        travelFrame = 0;
+        entry = Number(target >= .75);
+        placeOrb();
+      } else if (!travelFrame) {
+        if (entry === target) {
+          placeOrb();
+        } else {
+          previousTime = performance.now();
+          travelFrame = requestAnimationFrame(travel);
+        }
+      }
+    }
+    const layout = new ResizeObserver(scroll);
+    layout.observe(document.body);
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("resize", scroll);
+    motion.addEventListener("change", scroll);
+    scroll();
+    function disconnectLayout() {
+      cancelAnimationFrame(travelFrame);
+      layout.disconnect();
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", scroll);
+      motion.removeEventListener("change", scroll);
+    }
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
-    if (!context) return;
+    if (!context) return disconnectLayout;
     const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1.2,1.2,1.2,-1.2,.1,8);
@@ -69,14 +136,8 @@ export default function OrbStage() {
       last = now;
       renderer.render(scene, camera);
     }
-    function scroll() {
-      const progress = Math.min(1, Math.max(0, window.scrollY / innerHeight * 1.2));
-      stage.style.opacity = String(1 - progress * .82);
-      stage.style.transform = motion.matches ? "" : "translateX(" + progress * 34 + "%)";
-    }
     function refresh() {
       cancelAnimationFrame(frame);
-      scroll();
       if (!document.hidden) draw(performance.now());
     }
     function pointer(event: PointerEvent) {
@@ -89,7 +150,6 @@ export default function OrbStage() {
       refresh();
     });
     observer.observe(stage);
-    window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("pointermove", pointer);
     motion.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
@@ -97,7 +157,7 @@ export default function OrbStage() {
     return () => {
       observer.disconnect();
       window.removeEventListener("pointermove", pointer);
-      window.removeEventListener("scroll", scroll);
+      disconnectLayout();
       motion.removeEventListener("change", refresh);
       document.removeEventListener("visibilitychange", refresh);
       cancelAnimationFrame(frame);
