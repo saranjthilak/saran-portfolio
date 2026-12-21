@@ -1,0 +1,114 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const vertexShader = `
+  uniform float time;
+  varying vec3 point;
+  void main() {
+    vec3 p = normalize(position);
+    vec3 q = p * 4.0 + time * vec3(.55,-.42,.36);
+    q += .8 * sin(q.zxy + time * .3);
+    float swell = dot(sin(q) * cos(q.yzx), vec3(.068));
+    float ripples = dot(sin(q * 2.4 + sin(q.yzx)), vec3(.017));
+    ripples += .009 * sin(4. * q.x + q.y) * cos(4. * q.z - time);
+    point = (modelViewMatrix * vec4(p * (1. + swell + ripples), 1.)).xyz;
+    gl_Position = projectionMatrix * vec4(point, 1.);
+  }
+`;
+
+const fragmentShader = `
+  varying vec3 point;
+  void main() {
+    vec3 n = normalize(cross(dFdx(point), dFdy(point)));
+    vec3 r = reflect(vec3(0.,0.,-1.), n);
+    float h = .52 * point.y + .30 * point.x + .31 * r.y + .18 * r.x;
+    vec3 c = mix(vec3(.045,.021,.16), vec3(.37,.25,.99), smoothstep(-.32,.18,h));
+    c = mix(c,vec3(1.,.21,.56),smoothstep(.16,.50,h));
+    c = mix(c,vec3(1.,.76,.32),smoothstep(.49,.8,h));
+    float rim = pow(1.-max(n.z,0.), 2.);
+    c += rim * vec3(.52,.69,.95);
+    c += vec3(.32,.52,.96) * pow(max(0.,-r.y),6.) * .64;
+    c += vec3(1.,.87,.93) * (pow(max(0.,dot(r,normalize(vec3(.54,.8,.28)))),22.) +
+      .82 * pow(max(0.,dot(r,normalize(vec3(-.65,.76,-.15)))),30.));
+    gl_FragColor = vec4(c,1.);
+  }
+`;
+
+export default function OrbStage() {
+  const holder = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const stage = holder.current!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+    if (!context) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1.2,1.2,1.2,-1.2,.1,8);
+    camera.position.z = 3;
+    const geometry = new THREE.IcosahedronGeometry(1, 96);
+    const time = { value: 0 };
+    const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { time } });
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    stage.append(canvas);
+    stage.classList.add("rendered");
+
+    let frame = 0;
+    let last = 0;
+    let x = 0, y = 0;
+    function draw(now: number) {
+      if (!motion.matches) {
+        time.value += Math.min(now - last, 50) / 1000;
+        mesh.rotation.y = time.value * .14 + x;
+        mesh.rotation.x = time.value * .09 + y;
+        frame = requestAnimationFrame(draw);
+      }
+      last = now;
+      renderer.render(scene, camera);
+    }
+    function scroll() {
+      const progress = Math.min(1, Math.max(0, window.scrollY / innerHeight * 1.2));
+      stage.style.opacity = String(1 - progress * .82);
+      stage.style.transform = motion.matches ? "" : "translateX(" + progress * 34 + "%)";
+    }
+    function refresh() {
+      cancelAnimationFrame(frame);
+      scroll();
+      if (!document.hidden) draw(performance.now());
+    }
+    function pointer(event: PointerEvent) {
+      x = (event.clientX / innerWidth - .5) * .22;
+      y = (event.clientY / innerHeight - .5) * .22;
+    }
+    const observer = new ResizeObserver(() => {
+      const size = Math.min(1280, stage.clientWidth * devicePixelRatio);
+      renderer.setSize(size, size, false);
+      refresh();
+    });
+    observer.observe(stage);
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("pointermove", pointer);
+    motion.addEventListener("change", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    refresh();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("pointermove", pointer);
+      window.removeEventListener("scroll", scroll);
+      motion.removeEventListener("change", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      cancelAnimationFrame(frame);
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+      canvas.remove();
+      stage.classList.remove("rendered");
+    };
+  }, []);
+  return <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
+    <div className="liquid-orb" ref={holder} />
+  </div>;
+}

@@ -1,4 +1,4 @@
-import NeuralNexus from "@/components/ui/NeuralNexus";
+import OrbStage from "@/components/ui/OrbStage";
 import HeroSection from "@/components/v2/HeroSection";
 import MarqueeSection from "@/components/v2/MarqueeSection";
 import AboutSection from "@/components/v2/AboutSection";
@@ -46,7 +46,7 @@ const Index = async () => {
           __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
         }}
       />
-      <NeuralNexus />
+      <OrbStage />
       <main className="relative z-10">
         <HeroSection />
         <MarqueeSection />
