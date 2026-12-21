@@ -179,6 +179,8 @@ export const experience = [
   {
     company: "Tesla",
     role: "Data Engineer",
+    focus: "Data & AI",
+    skills: ["Airflow", "ETL", "RAG", "LLMs"],
     period: "2023–2025",
     description: "Designed RAG-based LLM chatbots improving customer interaction efficiency by 25%, added guardrails (hallucination detection, response validation), and architected Apache Airflow ETL pipelines with 99.9% reliability and real-time alerting.",
     logo: "🚗",
@@ -195,6 +197,8 @@ export const experience = [
   {
     company: "University of Europe for Applied Sciences",
     role: "M.Sc. Data Science",
+    focus: "Education",
+    skills: ["Machine learning", "Deep learning", "Docker", "FastAPI"],
     period: "2021–2023",
     description: "Completed a Master's in Data Science with a focus on machine learning, deep learning, and applied AI. Published two IEEE papers on ML-based prediction systems. Also completed the Le Wagon Data Science & AI bootcamp during this period, gaining intensive hands-on experience in production ML workflows.",
     logo: "🎓",
@@ -212,6 +216,8 @@ export const experience = [
   {
     company: "Huawei",
     role: "Cloud Support Engineer",
+    focus: "Cloud infrastructure",
+    skills: ["AWS", "Terraform", "EC2", "Lambda", "DynamoDB"],
     period: "2019–2021",
     description: "Accelerated AWS cloud-native infrastructure with Terraform, implemented secure architectures (EC2, S3, Lambda, DynamoDB), and reduced AWS costs by ~20% through monitoring and optimization.",
     logo: "☁️",
@@ -228,6 +234,8 @@ export const experience = [
   {
     company: "Huawei",
     role: "Operations Team Leader",
+    focus: "Operations leadership",
+    skills: ["IP networks", "Mobile core", "RAN", "Incident response"],
     period: "2016–2019",
     description: "Executed 24×7 GOC operations supporting 99.9%+ availability across IP, transmission, mobile core, and RAN domains. Mentored junior engineers and reduced escalations by ~30%.",
     logo: "🔧",
@@ -244,6 +252,8 @@ export const experience = [
   {
     company: "Nokia",
     role: "Operations & Maintenance Engineer",
+    focus: "Telecom networks",
+    skills: ["BTS", "BSC", "Optical SDH", "Microwave links"],
     period: "2014–2016",
     description: "Monitored statewide telecom infrastructure with 99.99% availability. Executed preventive and corrective maintenance on BTS, BSC, and transmission systems.",
     logo: "📡",
