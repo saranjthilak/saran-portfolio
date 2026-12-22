@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { projects, type Project } from "@/data/portfolio";
 import FadeIn from "./FadeIn";
@@ -160,10 +160,22 @@ function FeaturedProject({
   index: number;
   onOpen: () => void;
 }) {
+  const slide = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = slide.current;
+    if (!element) return;
+    // Pin tall cards only after their bottom controls have scrolled into view.
+    const observer = new ResizeObserver(() => {
+      element.style.setProperty("--slide-height", element.offsetHeight + "px");
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   const [technical, setTechnical] = useState(false);
   const id = `project-${index}`;
   return (
-    <div>
+    <div ref={slide} className={styles.slide}>
       <article className={styles.card} aria-labelledby={id}>
         <div className={styles.copy}>
           <div className={styles.meta}>
