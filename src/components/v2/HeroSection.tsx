@@ -291,7 +291,7 @@ const HeroSection = () => {
           <div className="relative">
               <motion.a
                 href="#contact"
-                className="inline-flex items-center gap-3 mb-7 hover:opacity-80"
+                className="hero-status inline-flex items-center gap-3 mb-7 hover:opacity-80"
                 variants={fadeUp(0.1)}
                 initial="hidden"
                 animate="visible"
@@ -358,7 +358,7 @@ const HeroSection = () => {
                 {/* Primary */}
                 <a
                   href="#projects"
-                  className="group btn-primary shadow-[0_0_28px_rgba(143,123,255,0.18)] hover:shadow-[0_0_36px_rgba(255,92,154,0.28)]"
+                  className="group btn-primary"
                 >
                   Explore my work{" "}
                   <ArrowDown size={15} className="transition-transform duration-200 group-hover:translate-y-0.5" />

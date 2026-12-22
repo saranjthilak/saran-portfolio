@@ -2,6 +2,7 @@
 
 import { publications } from "@/data/portfolio";
 import FadeIn from "./FadeIn";
+import SectionMark from "./SectionMark";
 import EditorialHeading from "./EditorialHeading";
 import { ArrowUpRight } from "lucide-react";
 
@@ -10,7 +11,7 @@ export default function ResearchSection() {
     <section
       id="research"
       aria-labelledby="research-heading"
-      className="relative py-28 sm:py-40"
+      className="relative py-20 sm:py-28"
     >
       <div className="shell">
         {/* Section Header */}
@@ -18,7 +19,7 @@ export default function ResearchSection() {
         <div className="grid grid-cols-12 gap-6 py-8">
           <div className="col-span-12 lg:col-span-3">
             <FadeIn delay={0} y={16}>
-              <span className="eyebrow">08 / Research</span>
+              <SectionMark number={8} title="Research" />
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">

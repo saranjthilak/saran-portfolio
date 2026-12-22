@@ -2,6 +2,7 @@
 
 import { Download } from "lucide-react";
 import FadeIn from "./FadeIn";
+import SectionMark from "./SectionMark";
 import EditorialHeading from "./EditorialHeading";
 
 const STATS = [
@@ -16,7 +17,7 @@ const AboutSection = () => {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative py-28 sm:py-40"
+      className="relative py-20 sm:py-28"
     >
       <div className="shell">
         {/* Section Header */}
@@ -24,7 +25,7 @@ const AboutSection = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 py-8">
           <div className="lg:col-span-3 min-w-0">
             <FadeIn delay={0} y={16}>
-              <span className="eyebrow">01 / About</span>
+              <SectionMark number={1} title="About" />
             </FadeIn>
           </div>
           <div className="lg:col-span-9 min-w-0">

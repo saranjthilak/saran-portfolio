@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, Github } from "lucide-react";
 import FadeIn from "./FadeIn";
+import SectionMark from "./SectionMark";
 import EditorialHeading from "./EditorialHeading";
 import type { GitHubStats, ContributionDay } from "@/lib/github-stats";
 
@@ -56,7 +57,7 @@ export default function GithubSection({
     <section
       id="github"
       aria-labelledby="github-heading"
-      className="relative py-28 sm:py-40"
+      className="relative py-20 sm:py-28"
     >
       <div className="shell">
         {/* Section Header */}
@@ -64,7 +65,7 @@ export default function GithubSection({
         <div className="grid grid-cols-12 gap-6 py-8">
           <div className="col-span-12 lg:col-span-3">
             <FadeIn delay={0} y={16}>
-              <span className="eyebrow">06 / GitHub</span>
+              <SectionMark number={6} title="GitHub" />
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">

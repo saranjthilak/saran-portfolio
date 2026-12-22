@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
 import FadeIn from "./FadeIn";
+import SectionMark from "./SectionMark";
 import EditorialHeading from "./EditorialHeading";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -60,7 +61,7 @@ const CLUSTERS = [
     description:
       "RAG systems, LangChain orchestration, embeddings, reranking, and grounded LLM responses.",
     chips: ["LangChain", "RAG", "LLMs", "Embeddings", "ChromaDB"],
-    color: "#8f7bff",
+    color: "hsl(var(--expertise-violet))",
     span: "lg:col-span-3",
   },
   {
@@ -69,7 +70,7 @@ const CLUSTERS = [
     description:
       "CLIP, FAISS vector search, model serving, and inference pipelines.",
     chips: ["CLIP", "FAISS", "Triton", "Python", "HuggingFace"],
-    color: "#ff5c9a",
+    color: "hsl(var(--expertise-rose))",
     span: "lg:col-span-3",
   },
   {
@@ -78,7 +79,7 @@ const CLUSTERS = [
     description:
       "Airflow, dbt, BigQuery, ETL/ELT pipelines and data warehousing.",
     chips: ["Airflow", "DBT", "BigQuery", "GCP", "Looker Studio"],
-    color: "#ffb25c",
+    color: "hsl(var(--expertise-amber))",
     span: "lg:col-span-2",
   },
   {
@@ -87,7 +88,7 @@ const CLUSTERS = [
     description:
       "AWS, Terraform, Kubernetes, Docker, and infrastructure as code.",
     chips: ["AWS", "Terraform", "Kubernetes", "Docker", "Prometheus"],
-    color: "#6fe6ff",
+    color: "var(--cyan-accent)",
     span: "lg:col-span-2",
   },
   {
@@ -96,7 +97,7 @@ const CLUSTERS = [
     description:
       "FastAPI, React, TypeScript, APIs and full-stack AI interfaces.",
     chips: ["FastAPI", "React", "TypeScript", "Python", "PostgreSQL"],
-    color: "#7cffb2",
+    color: "var(--mint)",
     span: "lg:col-span-2",
   },
 ];
@@ -113,7 +114,7 @@ export default function ServicesSection() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative py-28 sm:py-40"
+      className="relative py-20 sm:py-28"
     >
       <div className="shell">
         {/* Section Header */}
@@ -121,7 +122,7 @@ export default function ServicesSection() {
         <div className="grid grid-cols-12 gap-6 py-8">
           <div className="col-span-12 lg:col-span-3">
             <FadeIn delay={0} y={16}>
-              <span className="eyebrow">02 / Skills</span>
+              <SectionMark number={2} title="Skills" />
             </FadeIn>
           </div>
           <div className="col-span-12 lg:col-span-9">

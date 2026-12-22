@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { ArrowUpRight, Cloud, Sparkles, BrainCircuit, Workflow, Boxes, Database, type LucideIcon } from "lucide-react";
 import { certifications } from "@/data/portfolio";
 import FadeIn from "./FadeIn";
+import SectionMark from "./SectionMark";
 import EditorialHeading from "./EditorialHeading";
 
 interface CertMeta {
@@ -58,7 +59,7 @@ export default function CertificationsSection() {
     <section
       id="certifications"
       aria-labelledby="certifications-heading"
-      className="relative py-28 sm:py-40"
+      className="relative py-20 sm:py-28"
     >
       <div className="shell">
         {/* Section Header */}
@@ -66,7 +67,7 @@ export default function CertificationsSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 py-8">
           <div className="lg:col-span-3 min-w-0">
             <FadeIn delay={0} y={16}>
-              <span className="eyebrow">07 / Certifications</span>
+              <SectionMark number={7} title="Certifications" />
             </FadeIn>
           </div>
           <div className="lg:col-span-9 min-w-0">
