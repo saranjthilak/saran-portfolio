@@ -1,6 +1,8 @@
 "use client";
 
+import { mapSize, studioMap } from "./studioMap";
 import { useEffect, useRef } from "react";
+import { softwareOrb } from "./softwareOrb";
 import * as THREE from "three";
 
 const vertexShader = `
@@ -19,20 +21,18 @@ const vertexShader = `
 `;
 
 const fragmentShader = `
+  uniform sampler2D studio;
   varying vec3 point;
   void main() {
     vec3 n = normalize(cross(dFdx(point), dFdy(point)));
     vec3 r = reflect(vec3(0.,0.,-1.), n);
-    float h = .52 * point.y + .30 * point.x + .31 * r.y + .18 * r.x;
-    vec3 c = mix(vec3(.045,.021,.16), vec3(.37,.25,.99), smoothstep(-.32,.18,h));
-    c = mix(c,vec3(1.,.21,.56),smoothstep(.16,.50,h));
-    c = mix(c,vec3(1.,.76,.32),smoothstep(.49,.8,h));
-    float rim = pow(1.-max(n.z,0.), 2.);
-    c += rim * vec3(.52,.69,.95);
-    c += vec3(.32,.52,.96) * pow(max(0.,-r.y),6.) * .64;
-    c += vec3(1.,.87,.93) * (pow(max(0.,dot(r,normalize(vec3(.54,.8,.28)))),22.) +
-      .82 * pow(max(0.,dot(r,normalize(vec3(-.65,.76,-.15)))),30.));
-    gl_FragColor = vec4(c,1.);
+    float h = .52*point.y + .30*point.x + .31*r.y + .18*r.x;
+    vec3 c = mix(vec3(.025,.014,.09), vec3(.28,.15,.91), smoothstep(-.32,.18,h));
+    c = mix(c,vec3(.98,.11,.48),smoothstep(.16,.50,h));
+    c = mix(c,vec3(1.,.7,.28),smoothstep(.49,.8,h));
+    float transmission = .48 + .52*abs(r.z);
+    vec3 reflected = texture2D(studio, n.xy*.5+.5).rgb;
+    gl_FragColor = vec4(c*transmission + reflected,1.);
   }
 `;
 
@@ -110,14 +110,56 @@ export default function OrbStage() {
     }
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
-    if (!context) return disconnectLayout;
+    if (!context) {
+      const fallback = softwareOrb(canvas);
+      if (!fallback) return disconnectLayout;
+      const { render, glow } = fallback;
+      stage.append(glow);
+      stage.append(canvas);
+      stage.classList.add("rendered");
+      let frame = 0, last = -Infinity, yaw = 0, pitch = 0;
+      const draw = (now: number) => {
+        if (document.hidden) return;
+        if (!motion.matches) frame = requestAnimationFrame(draw);
+        if (now - last < (progress === 1 && entry === 0 ? 100 : 40)) return;
+        last = now;
+        const t = motion.matches ? 0 : now / 1000;
+        render(t, t * .14 + yaw, t * .09 + pitch);
+      };
+      const refresh = () => {
+        cancelAnimationFrame(frame);
+        last = -Infinity;
+        draw(performance.now());
+      };
+      const pointer = (event: PointerEvent) => {
+        yaw = (event.clientX / innerWidth - .5) * .22;
+        pitch = (event.clientY / innerHeight - .5) * .22;
+      };
+      window.addEventListener("pointermove", pointer);
+      motion.addEventListener("change", refresh);
+      document.addEventListener("visibilitychange", refresh);
+      refresh();
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("pointermove", pointer);
+        motion.removeEventListener("change", refresh);
+        document.removeEventListener("visibilitychange", refresh);
+        glow.remove();
+        canvas.remove();
+        stage.classList.remove("rendered");
+        disconnectLayout();
+      };
+    }
     const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1.2,1.2,1.2,-1.2,.1,8);
     camera.position.z = 3;
     const geometry = new THREE.IcosahedronGeometry(1, 96);
     const time = { value: 0 };
-    const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { time } });
+    const studio = new THREE.DataTexture(studioMap(), mapSize, mapSize);
+    studio.magFilter = studio.minFilter = THREE.LinearFilter;
+    studio.needsUpdate = true;
+    const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { time, studio: { value: studio } } });
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
     stage.append(canvas);
@@ -162,6 +204,7 @@ export default function OrbStage() {
       document.removeEventListener("visibilitychange", refresh);
       cancelAnimationFrame(frame);
       geometry.dispose();
+      studio.dispose();
       material.dispose();
       renderer.dispose();
       canvas.remove();
