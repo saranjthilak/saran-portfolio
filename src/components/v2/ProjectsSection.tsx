@@ -4,8 +4,8 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { projects, type Project } from "@/data/portfolio";
 import FadeIn from "./FadeIn";
-import EditorialHeading from "./EditorialHeading";
-import { ArrowUpRight, Check, Copy, Github, X } from "lucide-react";
+import styles from "./ProjectsSection.module.css";
+import { Orbit, ArrowRight, ArrowUpRight, Check, Copy, Github, X } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -153,6 +153,80 @@ function ProjectModal({
   );
 }
 
+function FeaturedProject({
+  project, index, onOpen,
+}: {
+  project: Project;
+  index: number;
+  onOpen: () => void;
+}) {
+  const [technical, setTechnical] = useState(false);
+  const id = `project-${index}`;
+  return (
+    <div>
+      <article className={styles.card} aria-labelledby={id}>
+        <div className={styles.copy}>
+          <div className={styles.meta}>
+            <span>{String(index + 1).padStart(2, "0")} // {project.category}</span>
+            <span>{project.pipeline.length} stages</span>
+          </div>
+          <h3 id={id} className="display italic mt-4 text-[clamp(2.15rem,3.5vw,3.5rem)] leading-[1.04] text-balance">
+            {project.title}
+          </h3>
+          <p className="mt-2 text-sm sm:text-base text-white/65">{project.source}</p>
+          <div role="group" aria-label={`${project.title} details`} className={styles.switcher}>
+            {["Overview", "Architecture & Stack"].map((label, i) => (
+              <button key={label} type="button" aria-pressed={technical === Boolean(i)}
+                aria-controls={`${id}-details`} onClick={() => setTechnical(i === 1)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.details} id={`${id}-details`}>
+            <div aria-hidden={technical}>
+              <p>{project.description}</p>
+              <dl className={styles.metrics}>
+                {project.metrics.slice(0, 2).map(metric => (
+                  <div key={metric.label}>
+                    <dt>{metric.label}</dt>
+                    <dd className="display">{metric.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div aria-hidden={!technical}>
+              <ol className={styles.flow}>
+                {project.pipeline.map((step, i) => (
+                  <li key={step.label}>
+                    {i > 0 && <ArrowRight aria-hidden="true" size={14} />}
+                    {step.label}
+                  </li>
+                ))}
+              </ol>
+              <p>{project.approach}</p>
+            </div>
+          </div>
+          <ul className={styles.skills}>
+            {project.skills.map(skill => <li key={skill}>{skill}</li>)}
+          </ul>
+          <div className={styles.actions}>
+            <button type="button" onClick={onOpen} className="btn-primary">
+              View case study <ArrowUpRight size={15} />
+            </button>
+            <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+              <Github size={15} /> Source
+            </a>
+          </div>
+        </div>
+        <button type="button" className={styles.art} onClick={onOpen} aria-label={`Open ${project.title} case study`}>
+          <img src={project.image} alt="" loading="lazy" />
+          <span><ArrowUpRight size={20} /></span>
+        </button>
+      </article>
+    </div>
+  );
+}
+
 /* ── Main Projects Section ───────────────────────────────────────────────── */
 export default function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -167,86 +241,22 @@ export default function ProjectsSection() {
       className="relative py-28 sm:py-40"
     >
       <div className="shell">
-        {/* Section Header */}
         <div className="hairline" />
-        <div className="grid grid-cols-12 gap-6 py-8">
-          <div className="col-span-12 lg:col-span-3">
-            <FadeIn delay={0} y={16}>
-              <span className="eyebrow">03 / Projects</span>
-            </FadeIn>
-          </div>
-          <div className="col-span-12 lg:col-span-9">
-            <EditorialHeading
-              id="projects-heading"
-              lead="Selected work,"
-              accent="built for production."
-            />
-          </div>
-        </div>
-        <div className="hairline" />
-
-        {/* Part A: Sticky-Stacking 4 Featured Case Study Cards */}
-        <div className="mt-16 space-y-10 lg:space-y-0">
-          {featuredProjects.map((project, index) => (
-            <div
-              key={project.title}
-              className="lg:sticky lg:top-0 lg:h-screen lg:flex lg:items-center"
-              style={{ zIndex: 10 + index }}
-            >
-              <div className="panel w-full lg:h-[min(72vh,640px)] grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 items-center overflow-hidden">
-                {/* Left 5 Cols: Metadata & Actions */}
-                <div className="lg:col-span-5 flex flex-col justify-between h-full">
-                  <div>
-                    <div className="eyebrow">
-                      {String(index + 1).padStart(2, "0")} — {project.source}
-                    </div>
-                    <h3 className="display text-4xl sm:text-5xl text-[#f2efe9] mt-4">
-                      {project.title}
-                    </h3>
-                    <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#8f8c99]">
-                      {project.description}
-                    </p>
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {project.skills.map((skill) => (
-                        <span key={skill} className="chip">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(project)}
-                      className="btn-primary"
-                    >
-                      View case study
-                      <ArrowUpRight className="w-4 h-4" />
-                    </button>
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-ghost"
-                    >
-                      <Github className="w-4 h-4" />
-                      Source
-                    </a>
-                  </div>
-                </div>
-
-                {/* Right 7 Cols: Artwork */}
-                <div className="lg:col-span-7 h-64 sm:h-80 lg:h-full rounded-[20px] overflow-hidden border border-white/10 bg-[#0b0b10] group relative">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#060608]/50 via-transparent to-transparent" />
-                </div>
-              </div>
+        <FadeIn className="text-center pt-12 pb-14 sm:py-20">
+          <div className="flex items-center justify-center gap-4 sm:gap-7">
+            <div className={styles.emblem} aria-hidden="true">
+              <Orbit strokeWidth={1.3} />
             </div>
+            <h2 id="projects-heading" className="display text-[clamp(2.9rem,8vw,7.5rem)]">
+              Selected <em className="grad-text">work</em>
+            </h2>
+          </div>
+          <p className="eyebrow mt-6 leading-relaxed">Generative AI · Computer vision · Data engineering</p>
+        </FadeIn>
+        <div className={styles.stack}>
+          {featuredProjects.map((project, index) => (
+            <FeaturedProject key={project.title} project={project} index={index}
+              onOpen={() => setSelectedProject(project)} />
           ))}
         </div>
 
