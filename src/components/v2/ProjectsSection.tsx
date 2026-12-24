@@ -6,7 +6,8 @@ import { projects, type Project } from "@/data/portfolio";
 import EditorialHeading from "./EditorialHeading";
 import FadeIn from "./FadeIn";
 import styles from "./ProjectsSection.module.css";
-import { ArrowRight, ArrowUpRight, Check, Copy, Github, X } from "lucide-react";
+import ProjectDiagram from "./ProjectDiagram";
+import { Boxes, ArrowUpRight, Check, Copy, Github, X } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -175,6 +176,23 @@ function FeaturedProject({
 
   const [technical, setTechnical] = useState(false);
   const id = `project-${index}`;
+  const showDiagram = () => {
+    setTechnical(true);
+    requestAnimationFrame(() => {
+      const element = slide.current;
+      const stack = element?.parentElement;
+      if (!element || !stack) return;
+      if (getComputedStyle(element).position === "sticky") {
+        // Sticky cards share equal grid rows. Return to this card's normal
+        // position before the next card can overlap its diagram controls.
+        const rowTop = stack.getBoundingClientRect().top + index * element.offsetHeight;
+        const offset = rowTop + Math.max(0, element.offsetHeight - innerHeight);
+        if (Math.abs(offset) > 2) window.scrollBy({ top: offset, behavior: "instant" });
+      } else {
+        document.getElementById(id+"-visual")?.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    });
+  };
   return (
     <div ref={slide} className={styles.slide}>
       <article className={styles.card} aria-labelledby={id}>
@@ -190,7 +208,7 @@ function FeaturedProject({
           <div role="group" aria-label={`${project.title} details`} className={styles.switcher}>
             {["Overview", "Architecture & Stack"].map((label, i) => (
               <button key={label} type="button" aria-pressed={technical === Boolean(i)}
-                aria-controls={`${id}-details`} onClick={() => setTechnical(i === 1)}>
+                aria-controls={`${id}-details ${id}-visual`} onClick={i ? showDiagram : () => setTechnical(false)}>
                 {label}
               </button>
             ))}
@@ -208,15 +226,12 @@ function FeaturedProject({
               </dl>
             </div>
             <div aria-hidden={!technical}>
-              <ol className={styles.flow}>
-                {project.pipeline.map((step, i) => (
-                  <li key={step.label}>
-                    {i > 0 && <ArrowRight aria-hidden="true" size={14} />}
-                    {step.label}
-                  </li>
-                ))}
-              </ol>
               <p>{project.approach}</p>
+              <dl className={styles.spec}>
+                {(["input", "storage", "serving"] as const).map(key => (
+                  <div key={key}><dt>{key}</dt><dd>{project.architecture[key]}</dd></div>
+                ))}
+              </dl>
             </div>
           </div>
           <ul className={styles.skills}>
@@ -231,10 +246,21 @@ function FeaturedProject({
             </a>
           </div>
         </div>
-        <button type="button" className={styles.art} onClick={onOpen} aria-label={`Open ${project.title} case study`}>
-          <img src={project.image} alt="" loading="lazy" />
-          <span><ArrowUpRight size={20} /></span>
-        </button>
+        <div className={styles.visual} id={id+"-visual"}>
+          {technical ? (
+            <ProjectDiagram project={project} onBack={() => setTechnical(false)} />
+          ) : (
+            <>
+              <button type="button" className={styles.art} onClick={onOpen} aria-label={`Open ${project.title} case study`}>
+                <img src={project.image} alt="" loading="lazy" />
+                <span><ArrowUpRight size={20} /></span>
+              </button>
+              <button className={styles.explore} type="button" onClick={showDiagram}>
+                <Boxes size={17} /> Explore 3D pipeline
+              </button>
+            </>
+          )}
+        </div>
       </article>
     </div>
   );
