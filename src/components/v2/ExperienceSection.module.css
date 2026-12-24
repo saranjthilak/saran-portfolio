@@ -1,10 +1,3 @@
-.eye {
-  width: 22%;
-  margin-right: 5%;
-  color: #ffa992;
-  filter: drop-shadow(0 0 32px #eb71904d);
-}
-
 .timeline {
   --rail: 50%;
   --gap: 46px;
@@ -130,11 +123,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .card { transition: transform .35s, border-color .35s; }
   .entry:hover .card { transform: translateY(-4px); border-color: var(--accent); }
-  .gaze { transform-origin: center; animation: blink 6s infinite; }
-}
-@keyframes blink {
-  0%, 90%, 96%, 100% { transform: scaleY(1); }
-  93% { transform: scaleY(.06); }
 }
 @media (max-width: 900px) {
   .timeline { --rail: 17px; --node: 34px; --gap: 30px; }
@@ -144,7 +132,6 @@
   .entry:not(:last-child) { padding-bottom: 2rem; }
 }
 @media (max-width: 640px) {
-  .eye { display: none; }
   .card { padding: 22px 16px; }
   .meta span { padding: 3px 6px; }
 }

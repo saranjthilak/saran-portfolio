@@ -6,38 +6,6 @@ import FadeIn from "./FadeIn";
 import EditorialHeading from "./EditorialHeading";
 import styles from "./ExperienceSection.module.css";
 
-function CareerEye() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 240 128" className={styles.eye}>
-      <defs>
-        <radialGradient id="career-iris">
-          <stop stopColor="#ffb477" />
-          <stop offset=".55" stopColor="#f179a8" />
-          <stop offset="1" stopColor="#402858" />
-        </radialGradient>
-        <clipPath id="career-lids">
-          <path d="M5 72 Q120 -6 235 72 Q120 150 5 72Z" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#career-lids)" className={styles.gaze}>
-        <circle cx="120" cy="72" r="47" fill="url(#career-iris)" />
-        {Array.from({ length: 48 }, (_, i) => (
-          <path key={i} d="M120 92v28" transform={`rotate(${i * 7.5} 120 72)`} stroke="white" opacity=".38" />
-        ))}
-        <circle cx="120" cy="72" r="20" fill="#130f23" />
-        <circle cx="112" cy="63" r="6" fill="white" />
-        <circle cx="128" cy="79" r="2.5" fill="white" />
-      </g>
-      <g stroke="currentColor" fill="none">
-        <path d="M5 72 Q120 -6 235 72 Q120 150 5 72Z" />
-        {Array.from({ length: 9 }, (_, i) => (
-          <path key={i} d="M120 25V12" transform={`rotate(${(i - 4) * 11} 120 87)`} />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
 function Connector() {
   return (
     <svg className={styles.connector} aria-hidden="true" viewBox="0 0 80 320" preserveAspectRatio="none" fill="none" stroke="currentColor">
@@ -53,17 +21,14 @@ export default function ExperienceSection() {
     <section id="experience" aria-labelledby="experience-heading" className="relative py-24 sm:py-32">
       <div className="shell">
         <div className="hairline" />
-        <div className="flex items-center justify-between gap-6 pt-9 pb-14 sm:pb-20">
-          <div>
-            <span className="eyebrow">04 / Experience</span>
-            <div className="mt-6">
-              <EditorialHeading id="experience-heading" lead="My career" accent="in engineering." className="text-[clamp(3.2rem,7vw,7rem)]" />
-            </div>
-            <p className="mt-5 max-w-xl leading-relaxed text-white/70">
-              I started out keeping telecom networks online. Today I bring that same focus on reliability to data pipelines and AI systems.
-            </p>
+        <div className="pt-9 pb-14 sm:pb-20">
+          <span className="eyebrow">04 / Experience</span>
+          <div className="mt-6">
+            <EditorialHeading id="experience-heading" lead="My career" accent="in engineering." className="text-[clamp(3.2rem,7vw,7rem)]" />
           </div>
-          <CareerEye />
+          <p className="mt-5 max-w-xl leading-relaxed text-white/70">
+            I started out keeping telecom networks online. Today I bring that same focus on reliability to data pipelines and AI systems.
+          </p>
         </div>
         <ol className={styles.timeline}>
           {experience.map((item, i) => {
