@@ -270,6 +270,7 @@ export const experience = [
 ];
 
 export interface ProjectPipelineStep {
+  detail: string;
   label: string;
   icon: string;
 }
@@ -336,11 +337,11 @@ export const projects: Project[] = [
     approach: "Designed a modular pipeline using multimodal embeddings, FAISS ANN vector retrieval, cross-encoder reranking, and citation-grounded generation via LangChain.",
     result: "Production-ready citation-backed system mirroring the high-reliability setup that cut customer support query turnaround by 25%.",
     pipeline: [
-      { label: "Docs / Image", icon: "file" },
-      { label: "Chunk & Embed", icon: "layers" },
-      { label: "FAISS Vector", icon: "cpu" },
-      { label: "Rerank Cross-Enc", icon: "search" },
-      { label: "Grounded LLM", icon: "bot" },
+      { label: "Docs / Image", icon: "file", detail: "Read text and diagrams from PDFs, Markdown files and images." },
+      { label: "Chunk & Embed", icon: "layers", detail: "Split documents into passages and encode their text and visual features as vectors." },
+      { label: "FAISS Vector", icon: "cpu", detail: "Search a FAISS index for passages and images close to the query vector." },
+      { label: "Rerank Cross-Enc", icon: "search", detail: "Score the retrieved passages against the question with a cross-encoder." },
+      { label: "Grounded LLM", icon: "bot", detail: "Generate a response with citations and stream it through FastAPI." },
     ],
     architecture: {
       input: "PDF documents, Markdown, Technical diagrams (PNG/JPEG)",
@@ -389,11 +390,11 @@ class GroundedRAGPipeline:
     approach: "Quantized OpenAI CLIP embeddings served via NVIDIA Triton with gRPC; FAISS ANN indexing reduces memory overhead compared to heavyweight managed vector databases.",
     result: "Delivered 30% higher match accuracy over keyword baselines and reduced vector retrieval latency to 18ms with 25% compute efficiency gains.",
     pipeline: [
-      { label: "Query Image", icon: "image" },
-      { label: "Quantized CLIP", icon: "cpu" },
-      { label: "FAISS ANN", icon: "search" },
-      { label: "Triton Server", icon: "server" },
-      { label: "Metadata DB", icon: "database" },
+      { label: "Query Image", icon: "image", detail: "Prepare the product image as an RGB tensor for the visual encoder." },
+      { label: "Quantized CLIP", icon: "cpu", detail: "Encode the image with an INT8 CLIP model to produce a compact feature vector." },
+      { label: "FAISS ANN", icon: "search", detail: "Find similar product vectors using approximate nearest-neighbor search." },
+      { label: "Triton Server", icon: "server", detail: "Serve the quantized encoder through NVIDIA Triton over gRPC." },
+      { label: "Metadata DB", icon: "database", detail: "Look up the matching product records in MongoDB." },
     ],
     architecture: {
       input: "Raw product catalog images (RGB tensors)",
@@ -444,11 +445,11 @@ class ProductMatcher:
     approach: "Designed a closed-domain RAG pipeline with structural header chunking, sentence-transformer embeddings, strict negative constraints, and exact page citation tracking.",
     result: "Zero-hallucination diagnostic assistant proving RAG viability as an efficient, safe alternative to costly parameter fine-tuning for technical documentation.",
     pipeline: [
-      { label: "Manual PDF", icon: "file" },
-      { label: "Section Chunk", icon: "layers" },
-      { label: "Embeddings", icon: "cpu" },
-      { label: "ChromaDB", icon: "database" },
-      { label: "Grounded LLM", icon: "bot" },
+      { label: "Manual PDF", icon: "file", detail: "Read the vehicle manual and its diagnostic schematics." },
+      { label: "Section Chunk", icon: "layers", detail: "Split the manual by section heading, retaining page references." },
+      { label: "Embeddings", icon: "cpu", detail: "Convert each section into a semantic vector with SentenceTransformers." },
+      { label: "ChromaDB", icon: "database", detail: "Retrieve relevant sections from ChromaDB using vector search and metadata." },
+      { label: "Grounded LLM", icon: "bot", detail: "Answer from the retrieved manual pages and cite the supporting instructions." },
     ],
     architecture: {
       input: "OEM vehicle user manuals & electrical diagnostic schematics",
@@ -499,11 +500,11 @@ retrieval_chain = create_retrieval_chain(manual_retriever, qa_chain)`
     approach: "Defined GCP infrastructure in Terraform (GCS, BigQuery, IAM); scheduled modular Apache Airflow DAGs; implemented dbt staging, intermediate, and dimensional marts with schema tests.",
     result: "Fully autonomous end-to-end data platform delivering clean analytics to Looker Studio with 99.9% pipeline reliability and zero silent failures.",
     pipeline: [
-      { label: "Cloud GCS", icon: "cloud" },
-      { label: "Airflow DAG", icon: "workflow" },
-      { label: "dbt Transform", icon: "layers" },
-      { label: "BigQuery DW", icon: "database" },
-      { label: "Looker BI", icon: "chart" },
+      { label: "Cloud GCS", icon: "cloud", detail: "Land raw trip records in Google Cloud Storage as CSV or Parquet files." },
+      { label: "Airflow DAG", icon: "workflow", detail: "Schedule the ingestion and transformation tasks with an Airflow DAG." },
+      { label: "dbt Transform", icon: "layers", detail: "Build staging models and dimensional marts with dbt and run schema tests." },
+      { label: "BigQuery DW", icon: "database", detail: "Store the modeled trips in a BigQuery star schema for analytical queries." },
+      { label: "Looker BI", icon: "chart", detail: "Present trip patterns in interactive Looker Studio dashboards." },
     ],
     architecture: {
       input: "Raw CSV/Parquet trip records ingested into GCS buckets",
