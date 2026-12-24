@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { projects, type Project } from "@/data/portfolio";
+import EditorialHeading from "./EditorialHeading";
 import FadeIn from "./FadeIn";
 import styles from "./ProjectsSection.module.css";
-import { Orbit, ArrowRight, ArrowUpRight, Check, Copy, Github, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy, Github, X } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -254,17 +255,21 @@ export default function ProjectsSection() {
     >
       <div className="shell">
         <div className="hairline" />
-        <FadeIn className="text-center pt-12 pb-14 sm:py-20">
-          <div className="flex items-center justify-center gap-4 sm:gap-7">
-            <div className={styles.emblem} aria-hidden="true">
-              <Orbit strokeWidth={1.3} />
-            </div>
-            <h2 id="projects-heading" className="display text-[clamp(2.9rem,8vw,7.5rem)]">
-              Selected <em className="grad-text">work</em>
-            </h2>
+        <div className="grid grid-cols-12 gap-6 py-8">
+          <div className="col-span-12 lg:col-span-3">
+            <FadeIn delay={0} y={16}>
+              <span className="eyebrow">03 / Projects</span>
+            </FadeIn>
           </div>
-          <p className="eyebrow mt-6 leading-relaxed">Generative AI · Computer vision · Data engineering</p>
-        </FadeIn>
+          <div className="col-span-12 lg:col-span-9">
+            <EditorialHeading
+              id="projects-heading"
+              lead="Selected work,"
+              accent="built for production."
+            />
+          </div>
+        </div>
+        <div className="hairline" />
         <div className={styles.stack}>
           {featuredProjects.map((project, index) => (
             <FeaturedProject key={project.title} project={project} index={index}
