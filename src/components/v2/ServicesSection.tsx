@@ -1,269 +1,167 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Plus } from "lucide-react";
-import FadeIn from "./FadeIn";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Network, Pause, Play } from "lucide-react";
+import { projects } from "@/data/portfolio";
 import SectionMark from "./SectionMark";
 import EditorialHeading from "./EditorialHeading";
+import NeuralCanvas from "./NeuralCanvas";
+import styles from "./ServicesSection.module.css";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-const ACCORDION_ITEMS = [
+const domains = [
   {
-    number: "01",
-    title: "Data Engineering Architecture",
-    description:
-      "Resilient ETL/ELT pipelines with Apache Airflow and dbt, data contracts, idempotent processing, and streaming ingestion into analytical warehouses.",
-    tags: ["Airflow", "dbt", "BigQuery", "Snowflake", "ETL/ELT"],
+    name: "Cloud", title: "Cloud infrastructure", project: "NODE-0xDIVVY-GCP",
+    description: "Provision the infrastructure that hosts data jobs and AI services, with repeatable deployments and visibility into costs.",
+    tools: { Terraform: "Define infrastructure as code", AWS: "Host cloud workloads", GCP: "Run managed data services", Kubernetes: "Orchestrate containers", FinOps: "Track cloud costs" },
   },
   {
-    number: "02",
-    title: "GenAI & RAG Systems",
-    description:
-      "Grounded, citation-backed responses with semantic and keyword retrieval, cross-encoder reranking, and answer guardrails via LangChain and FAISS.",
-    tags: ["LangChain", "Vector DB", "FAISS", "Guardrails", "Reranking"],
+    name: "Data", title: "Data engineering", project: "NODE-0xDIVVY-GCP",
+    description: "Bring raw events into the warehouse, validate data contracts and make each transformation safe to rerun.",
+    tools: { Airflow: "Schedule and retry ingestion jobs", dbt: "Transform and test warehouse models", BigQuery: "Query analytical datasets", Snowflake: "Store and process data", "Looker Studio": "Visualize pipeline outputs" },
   },
   {
-    number: "03",
-    title: "Model Operations & Serving",
-    description:
-      "Model registration, quantized inference, canary routing, and drift monitoring using NVIDIA Triton, MLflow, and FastAPI.",
-    tags: ["MLflow", "Triton", "Quantization", "Docker", "Model Registry"],
+    name: "Retrieval", title: "Generative AI & RAG", project: "NODE-0xRAG-PROD",
+    description: "Combine semantic and keyword search, rerank the results and ground each generated answer in evidence from the source documents.",
+    tools: { LangChain: "Orchestrate retrieval and generation", Embeddings: "Encode meaning as vectors", FAISS: "Find nearest vectors", ChromaDB: "Index document chunks", Reranking: "Score passages against the query", Guardrails: "Check generated answers" },
   },
   {
-    number: "04",
-    title: "Cloud Topology & IaC",
-    description:
-      "Cloud infrastructure with Terraform and Kubernetes, security, cost visibility, and repeatable deployments as design considerations.",
-    tags: ["Terraform", "AWS", "GCP", "Kubernetes", "FinOps"],
+    name: "Inference", title: "Model operations & serving", project: "NODE-0xTRITON-CLIP",
+    description: "Register models, serve quantized inference and monitor drift as new versions roll out through canary deployments.",
+    tools: { Triton: "Serve models on GPUs", CLIP: "Encode images and text", MLflow: "Track experiments and model versions", Docker: "Package inference services", Python: "Build model pipelines", HuggingFace: "Load pretrained models" },
   },
   {
-    number: "05",
-    title: "Mission-Critical Ops & High Availability",
-    description:
-      "High-availability operations with failover design, Prometheus/Grafana telemetry, incident response, and circuit-breaker remediation.",
-    tags: ["High Availability", "Prometheus", "Grafana", "Incident SRE", "Failover"],
+    name: "Interfaces", title: "Full-stack AI interfaces", project: "NODE-0xCAR-RAG",
+    description: "Connect AI services to responsive clients with typed APIs and stream generated tokens as they arrive.",
+    tools: { FastAPI: "Expose inference endpoints", React: "Build interactive clients", "Next.js": "Render web applications", TypeScript: "Type API contracts", WebSocket: "Stream responses", PostgreSQL: "Persist application data" },
   },
   {
-    number: "06",
-    title: "Full-Stack AI Interfaces",
-    description:
-      "AI services connected to reactive clients through FastAPI, type-safe React interfaces, and WebSocket token streaming.",
-    tags: ["FastAPI", "React", "Next.js", "TypeScript", "WebSocket"],
+    name: "Reliability", title: "High availability & operations", project: "NODE-0xTRITON-CLIP",
+    description: "Monitor latency and availability, isolate failing dependencies and keep critical services running during incidents.",
+    tools: { Prometheus: "Collect service metrics", Grafana: "Visualize system health", Failover: "Route traffic to healthy replicas", "Circuit breakers": "Contain cascading failures", "Incident SRE": "Diagnose and recover services" },
   },
 ];
 
-const CLUSTERS = [
-  {
-    number: "01",
-    title: "Generative AI & RAG",
-    description:
-      "RAG systems, LangChain orchestration, embeddings, reranking, and grounded LLM responses.",
-    chips: ["LangChain", "RAG", "LLMs", "Embeddings", "ChromaDB"],
-    color: "hsl(var(--expertise-violet))",
-    span: "lg:col-span-3",
-  },
-  {
-    number: "02",
-    title: "AI & Machine Learning",
-    description:
-      "CLIP, FAISS vector search, model serving, and inference pipelines.",
-    chips: ["CLIP", "FAISS", "Triton", "Python", "HuggingFace"],
-    color: "hsl(var(--expertise-rose))",
-    span: "lg:col-span-3",
-  },
-  {
-    number: "03",
-    title: "Data Engineering",
-    description:
-      "Airflow, dbt, BigQuery, ETL/ELT pipelines and data warehousing.",
-    chips: ["Airflow", "DBT", "BigQuery", "GCP", "Looker Studio"],
-    color: "hsl(var(--expertise-amber))",
-    span: "lg:col-span-2",
-  },
-  {
-    number: "04",
-    title: "Cloud Infrastructure",
-    description:
-      "AWS, Terraform, Kubernetes, Docker, and infrastructure as code.",
-    chips: ["AWS", "Terraform", "Kubernetes", "Docker", "Prometheus"],
-    color: "var(--cyan-accent)",
-    span: "lg:col-span-2",
-  },
-  {
-    number: "05",
-    title: "Backend Development",
-    description:
-      "FastAPI, React, TypeScript, APIs and full-stack AI interfaces.",
-    chips: ["FastAPI", "React", "TypeScript", "Python", "PostgreSQL"],
-    color: "var(--mint)",
-    span: "lg:col-span-2",
-  },
-];
+function Inspector({ index, active, select, tool, setTool, highlight }: {
+  index: number; active: boolean; tool: number; setTool: (i: number) => void; select: (index: number) => void; highlight: (node: number | null) => void;
+}) {
+  const domain = domains[index];
+  const project = projects.find(p => p.nodeId === domain.project);
 
-export default function ServicesSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const prefersReducedMotion = useReducedMotion();
-
-  const toggle = (idx: number) => {
-    setOpenIndex((prev) => (prev === idx ? null : idx));
+  const [preview, setPreview] = useState<number | null>(null);
+  const tools = Object.entries(domain.tools);
+  const current = preview ?? tool;
+  const change = (next: number | null) => {
+    setPreview(next);
+    highlight(next);
   };
 
   return (
-    <section
-      id="skills"
-      aria-labelledby="skills-heading"
-      className="relative py-20 sm:py-28"
-    >
+    <div hidden={!active} id={`domain-${index}`} className={styles.inspector}>
+      <div className={styles.details}>
+        <div>
+          <h3 className="display">{domain.title}</h3>
+          <p>{domain.description}</p>
+        </div>
+        <div>
+          <div className={styles.tools} onMouseLeave={() => change(null)}>
+            {tools.map(([name], i) => (
+              <button key={name} type="button" aria-pressed={tool === i}
+                data-lit={current === i} onMouseEnter={() => change(i)}
+                onFocus={() => change(i)} onBlur={() => change(null)}
+                onClick={() => { setTool(i); setPreview(null); }}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <p className={styles.caption}>{tools[current][1]}</p>
+        </div>
+      </div>
+      {project && (
+        <details className={styles.example}>
+          <summary><Network size={17} /> <span>Explore pipeline · {project.title}</span><ChevronDown size={16} /></summary>
+          <ol>
+            {project.pipeline.map((step, i) => (
+              <li key={step.label}>{i > 0 && <ArrowRight size={15} />} {step.label}</li>
+            ))}
+          </ol>
+          <a href={project.url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={15} /></a>
+        </details>
+      )}
+      <div className={styles.connections}>
+        {index > 0 && <button type="button" onClick={() => select(index-1)}><ArrowLeft size={15}/>{domains[index-1].name}</button>}
+        {index < domains.length-1 && <button type="button" onClick={() => select(index+1)}>{domains[index+1].name}<ArrowRight size={15}/></button>}
+      </div>
+    </div>
+  );
+}
+
+export default function ServicesSection() {
+  const [active, setActive] = useState(2);
+  const [choices, setChoices] = useState(() => domains.map(() => 0));
+  const [node, setNode] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const [paused, setPaused] = useState(true);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPaused(motion.matches);
+    update();
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, []);
+  const select = (i: number) => {
+    setActive(i);
+    setHover(null);
+    setNode(null);
+  };
+  const pick = (i: number, tool: number) => {
+    select(i);
+    setChoices(previous => previous.map((value, index) => index === i ? tool : value));
+  };
+  const navigate = (i: number) => {
+    select(i);
+    requestAnimationFrame(() => {
+      buttons.current[i]?.focus({ preventScroll: true });
+      buttons.current[i]?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+  };
+
+  return (
+    <section id="skills" aria-labelledby="skills-heading" className="relative py-20 sm:py-28">
       <div className="shell">
-        {/* Section Header */}
         <div className="hairline" />
         <div className="grid grid-cols-12 gap-6 py-8">
-          <div className="col-span-12 lg:col-span-3">
-            <FadeIn delay={0} y={16}>
-              <SectionMark number={2} title="Skills" />
-            </FadeIn>
-          </div>
+          <div className="col-span-12 lg:col-span-3"><SectionMark number={2} title="Skills" /></div>
           <div className="col-span-12 lg:col-span-9">
-            <EditorialHeading
-              id="skills-heading"
-              lead="Systems I design,"
-              accent="build and run."
-            />
+            <EditorialHeading id="skills-heading" lead="Systems I design," accent="build and run." />
           </div>
         </div>
         <div className="hairline" />
-
-        {/* Part A: 6-Row Interactive Accordion */}
-        <div className="mt-14 border-b border-white/10">
-          {ACCORDION_ITEMS.map((item, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div key={item.number} className="border-t border-white/10">
-                <button
-                  type="button"
-                  onClick={() => toggle(idx)}
-                  aria-expanded={isOpen}
-                  aria-controls={`skill-panel-${item.number}`}
-                  className="group w-full flex items-center justify-between gap-6 py-7 sm:py-8 text-left cursor-pointer"
-                >
-                  <div className="flex items-baseline gap-5 sm:gap-10 min-w-0">
-                    <span className="eyebrow shrink-0">{item.number}</span>
-                    <span
-                      className={`display text-2xl sm:text-4xl lg:text-[2.65rem] transition-colors ${
-                        isOpen
-                          ? "grad-text italic"
-                          : "text-[#f2efe9] group-hover:text-white"
-                      }`}
-                    >
-                      {item.title}
-                    </span>
-                  </div>
-
-                  <span
-                    aria-hidden="true"
-                    className={`w-10 h-10 shrink-0 rounded-full border flex items-center justify-center transition-all duration-300 ${
-                      isOpen
-                        ? "bg-[#f2efe9] border-[#f2efe9] text-[#060608] rotate-45"
-                        : "border-white/20 text-[#f2efe9] group-hover:border-white/50"
-                    }`}
-                  >
-                    <Plus className="w-4 h-4" />
-                  </span>
+        <div className={styles.surface} data-paused={paused}>
+          <div className={styles.toolbar}>
+            <span className="eyebrow"><Network size={16}/> System architecture</span>
+            <button type="button" onClick={() => setPaused(!paused)}>
+              {paused ? <Play size={14}/> : <Pause size={14}/>} {paused ? "Play" : "Pause"}
+            </button>
+          </div>
+          <NeuralCanvas labels={labels} active={hover ?? active} node={hover === null ? node ?? choices[active] : choices[hover]}
+            paused={paused} select={pick} hover={setHover} />
+          <div className={styles.grid}>
+            {domains.map((domain, i) => (
+              <div key={domain.name} className={styles.group}>
+                <button type="button" ref={el => { buttons.current[i] = el; }}
+                  className={styles.selector} aria-expanded={active === i} aria-controls={`domain-${i}`}
+                  onClick={() => select(i)} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
+                  <small>0{i+1}</small>{domain.name}<ChevronDown size={16}/>
                 </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={`skill-panel-${item.number}`}
-                      initial={
-                        prefersReducedMotion
-                          ? { opacity: 1 }
-                          : { height: 0, opacity: 0 }
-                      }
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={
-                        prefersReducedMotion
-                          ? { opacity: 0 }
-                          : { height: 0, opacity: 0 }
-                      }
-                      transition={{
-                        duration: prefersReducedMotion ? 0 : 0.35,
-                        ease: EASE,
-                      }}
-                      className="overflow-hidden"
-                    >
-                      <div className="pb-8 sm:pl-16">
-                        <p className="text-base sm:text-lg leading-relaxed text-[#8f8c99] max-w-3xl">
-                          {item.description}
-                        </p>
-                        <div className="flex flex-wrap gap-2 mt-5">
-                          {item.tags.map((tag) => (
-                            <span key={tag} className="chip">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <Inspector index={i} active={active === i} select={navigate} tool={choices[i]} setTool={n => pick(i,n)} highlight={setNode}/>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Part B: 5 Colored Skill Cluster Cards */}
-        <div className="mt-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {CLUSTERS.map((cluster, idx) => (
-            <FadeIn
-              key={cluster.number}
-              delay={0.06 * idx}
-              y={20}
-              className={cluster.span}
-            >
-              <article className="panel relative h-full overflow-hidden p-7 sm:p-8 group flex flex-col justify-between">
-                {/* Colored top-right glow orb */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full blur-3xl opacity-25 transition-all duration-500 group-hover:opacity-45 group-hover:scale-125"
-                  style={{ background: cluster.color }}
-                />
-
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-2 h-2 rounded-full"
-                      style={{
-                        background: cluster.color,
-                        boxShadow: `0 0 10px ${cluster.color}`,
-                      }}
-                    />
-                    <span className="eyebrow">CLUSTER {cluster.number}</span>
-                  </div>
-
-                  <h3 className="display text-3xl sm:text-4xl text-[#f2efe9] mt-4">
-                    {cluster.title}
-                  </h3>
-
-                  <p className="text-[#8f8c99] text-sm sm:text-base leading-relaxed mt-3">
-                    {cluster.description}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-6 relative z-10">
-                  {cluster.chips.map((chip) => (
-                    <span key={chip} className="chip">
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            </FadeIn>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
+
+const labels = domains.map(d => Object.keys(d.tools));

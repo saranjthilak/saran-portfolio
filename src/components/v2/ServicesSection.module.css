@@ -1,0 +1,106 @@
+.surface {
+  --ink-panel: hsl(var(--background));
+  --flow: var(--cyan-accent);
+  --sky: hsl(var(--expertise-sky));
+  --blue: var(--violet);
+  --violet: hsl(var(--expertise-violet));
+  --light: hsl(var(--foreground));
+  --muted-text: color-mix(in srgb,var(--light) 72%,transparent);
+  --line: color-mix(in srgb,var(--light) 14%,transparent);
+  --wash: color-mix(in srgb,var(--flow) 8%,transparent);
+  --pad: clamp(1rem, 3vw, 2.75rem);
+  margin-top: 3rem;
+  color: var(--light);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: hsl(var(--background) / .95);
+}
+.toolbar, .toolbar span, .toolbar button, .connections button, .example summary, .example a, .example li {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.toolbar {
+  justify-content: space-between;
+  padding: 1.25rem var(--pad) .75rem;
+}
+.toolbar span { color: var(--flow); }
+.toolbar button, .tools button {
+  border-radius: 2rem;
+  padding: .52rem .95rem;
+  border: 1px solid var(--line);
+  font-size: .85rem;
+  color: var(--muted-text);
+}
+.surface button:focus-visible, .example summary:focus-visible {
+  outline: 2px solid var(--flow);
+  outline-offset: -3px;
+}
+.canvas {
+  width: 100%;
+  display: block;
+  height: clamp(190px,29vw,380px);
+  background:
+    radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--blue) 15%,transparent),transparent 68%),
+    radial-gradient(circle,var(--line) .7px,transparent 1px) center / 22px 22px;
+}
+.selector {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: .65rem;
+  padding: 1rem var(--pad);
+  border-top: 1px solid var(--line);
+  color: var(--muted-text);
+  font-weight: 500;
+}
+.selector small {
+  font: .7rem ui-monospace,monospace;
+  color: var(--flow);
+}
+.selector svg, .example summary svg:last-child { margin-left:auto; }
+.selector[aria-expanded=true] svg, .example[open] summary svg:last-child { transform:rotate(180deg); }
+.selector[aria-expanded=true], .selector:hover, .tools button[data-lit=true], .toolbar button:hover {
+  color: var(--flow);
+  border-color: var(--flow);
+  background: var(--wash);
+}
+.inspector { padding: 1.75rem var(--pad); }
+.details { display:grid; gap:1.5rem; }
+.details h3 { font-size:clamp(2rem,3.5vw,3.7rem); }
+.details p { margin-top:1rem; line-height:1.65; color:var(--muted-text); }
+.tools { display:flex; flex-wrap:wrap; gap:.45rem; }
+.details .caption { color:var(--flow); font-size:.92rem; }
+.example {
+  margin-top:1.6rem;
+  padding-top:.9rem;
+  border-top:1px solid var(--line);
+  font-size:.93rem;
+}
+.example summary, .connections button { cursor:pointer; min-height:44px; }
+.example summary::-webkit-details-marker { display:none; }
+.example svg { flex-shrink:0; color:var(--flow); }
+.example ol { display:flex; flex-wrap:wrap; gap:.8rem; padding:1.2rem 0; }
+.example li { color:var(--muted-text); }
+.example a { color:var(--flow); width:fit-content; }
+.connections { display:flex; justify-content:space-between; color:var(--flow); font-size:.88rem; margin-top:.75rem; }
+.connections button:has(svg:last-child) { margin-left:auto; }
+.surface[data-paused=false] button { transition:background .2s, color .2s, border-color .2s; }
+.surface[data-paused=false] .inspector:not([hidden]) { animation:reveal .25s ease-out; }
+@keyframes reveal { from { opacity:.5; transform:translateY(4px); } }
+@media(min-width:1024px) {
+  .grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .group { display:contents; }
+  .selector { grid-row:1; justify-content:center; padding:1.25rem 0; }
+  .selector svg, .connections { display:none; }
+  .inspector { grid-column:1/-1; grid-row:2; border-top:1px solid var(--line); padding-block:2.25rem; }
+  .details { grid-template-columns:1fr 1fr; gap:5%; align-items:center; }
+}
+@media(max-width:520px) {
+  .toolbar span { font-size:.58rem; letter-spacing:.09em; }
+  .toolbar button { padding:.55rem .75rem; }
+  .example ol { flex-direction:column; }
+  .example li svg { transform:rotate(90deg); }
+  .example li:first-child { padding-left:1.6rem; }
+}
