@@ -421,14 +421,7 @@
 }
 .btn-primary:hover { box-shadow: 0 6px 36px #9abaff52; }
 .btn-ghost { background-color: #10122280; backdrop-filter: blur(12px); }
-.section-mark { display:flex; flex-direction:column; align-items:flex-start; gap:.7rem; }
-.section-mark .eyebrow, .section-mark canvas { color:var(--signal); }
-.section-mark canvas {
-  width: 88px;
-  height:auto;
-  filter: drop-shadow(0 0 14px color-mix(in srgb,var(--signal) 24%,transparent));
-  pointer-events:none;
-}
+.section-mark.eyebrow { color:var(--signal); }
 section:has(.section-mark) h2 .grad-text {
   background-image: linear-gradient(105deg, var(--signal), var(--prism-mid) 28%, var(--prism-end) 52%, var(--prism-mid) 76%, var(--signal));
 }
@@ -440,10 +433,6 @@ main .panel {
   box-shadow: inset 0 1px #ffffff0d;
 }
 main p[class~="text-[#8f8c99]"] { color:#b5b6c8; }
-@media (max-width:1023px) {
-  .section-mark { flex-direction:row; align-items:center; justify-content:space-between; }
-  .section-mark canvas { width:60px; }
-}
 @media (max-width:639px) {
   .hero-status .eyebrow { font-size: .58rem; letter-spacing: .08em; line-height:1.6; }
   .hero-status .eyebrow span { display:block; }
