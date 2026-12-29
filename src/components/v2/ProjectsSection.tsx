@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { projects, type Project } from "@/data/portfolio";
 import EditorialHeading from "./EditorialHeading";
@@ -19,6 +19,18 @@ function ProjectModal({
   project: Project;
   onClose: () => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    const overflow = document.documentElement.style.overflow;
+    element.showModal();
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      element.close();
+      document.documentElement.style.overflow = overflow;
+    };
+  }, []);
+
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -28,11 +40,14 @@ function ProjectModal({
   };
 
   return (
-    <motion.div
+    <motion.dialog
+      ref={dialog}
+      aria-labelledby="case-study-title"
+      onCancel={event => { event.preventDefault(); onClose(); }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 sm:p-6 backdrop-blur-md"
+      className="fixed inset-0 m-0 h-full w-full max-h-none max-w-none cursor-auto open:flex items-center justify-center bg-black/80 p-4 sm:p-6 backdrop-blur-md backdrop:bg-transparent"
       onClick={onClose}
     >
       <motion.div
@@ -52,8 +67,8 @@ function ProjectModal({
           <X className="w-4 h-4" />
         </button>
 
-        <span className="eyebrow">{project.source}</span>
-        <h3 className="display text-4xl sm:text-5xl text-[#f2efe9] mt-3 pr-12">
+        <span className="eyebrow block pr-12">{project.source}</span>
+        <h3 id="case-study-title" className="display text-4xl sm:text-5xl text-[#f2efe9] mt-3 pr-12">
           {project.title}
         </h3>
         <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#8f8c99]">
@@ -151,7 +166,7 @@ function ProjectModal({
           </a>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.dialog>
   );
 }
 
