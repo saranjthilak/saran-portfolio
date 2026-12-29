@@ -31,12 +31,24 @@ function ProjectModal({
     };
   }, []);
 
-  const [copied, setCopied] = useState(false);
+  const code = useRef<HTMLElement>(null);
+  const [copyState, setCopyState] = useState<"idle" | "pending" | "copied" | "manual">("idle");
+  useEffect(() => {
+    if (copyState !== "copied") return;
+    const timer = window.setTimeout(() => setCopyState("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(project.codeSnippet.code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    setCopyState("pending");
+    try {
+      await navigator.clipboard.writeText(project.codeSnippet.code);
+      setCopyState("copied");
+    } catch {
+      if (!code.current) return;
+      window.getSelection()?.selectAllChildren(code.current);
+      setCopyState("manual");
+    }
   };
 
   return (
@@ -134,21 +146,26 @@ function ProjectModal({
 
         {/* Code Snippet */}
         <div className="mt-8 rounded-2xl border border-white/10 bg-[#060608] overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-            <span className="font-mono text-xs text-[#8f8c99]">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 px-4 py-2 border-b border-white/10">
+            <span className="font-mono text-xs break-all text-[#b5b6c8]">
               {project.codeSnippet.filename}
             </span>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#f2efe9]/70 hover:text-[#f2efe9]"
+              disabled={copyState === "pending"}
+              className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-[#f2efe9]/80 hover:text-[#f2efe9]"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#7cffb2]" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? "Copied" : "Copy"}
+              {copyState === "copied" ? <Check size={15} className="text-[#7cffb2]" /> : <Copy size={15} />}
+              {copyState === "copied" ? "Copied" : copyState === "pending" ? "Copying…" : "Copy"}
             </button>
           </div>
+          <div role="status" className={copyState === "manual" ? "px-4 pt-3 text-sm text-amber-200" : "sr-only"}>
+            {copyState === "manual" ? "Automatic copy failed. Use your device’s Copy command on the selected code." :
+              copyState === "copied" ? "Code copied to clipboard." : ""}
+          </div>
           <pre className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-[#f2efe9]/85">
-            <code>{project.codeSnippet.code}</code>
+            <code ref={code}>{project.codeSnippet.code}</code>
           </pre>
         </div>
 
