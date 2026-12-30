@@ -139,6 +139,7 @@ const Nav = () => {
               <a
                 key={link.href}
                 href={link.href}
+                aria-current={isActive ? "location" : undefined}
                 onClick={() => setActive(link.href)}
                 className="relative isolate px-4 py-2 text-[13px] font-medium rounded-full transition-colors duration-150"
                 style={{
@@ -188,6 +189,8 @@ const Nav = () => {
               background: "rgba(255,255,255,0.03)",
             }}
             aria-label="Open navigation"
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen ? "mobile-navigation" : undefined}
           >
             <Menu size={18} />
           </button>
@@ -198,6 +201,9 @@ const Nav = () => {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            id="mobile-navigation"
+            role="navigation"
+            aria-label="Mobile"
             className="fixed inset-0 z-[100] flex flex-col"
             style={{ background: "#060608" }}
             initial={{ opacity: 0 }}
@@ -229,6 +235,7 @@ const Nav = () => {
                 <div key={link.href}>
                   <motion.a
                     href={link.href}
+                    aria-current={active === link.href ? "location" : undefined}
                     onClick={() => { setActive(link.href); setMenuOpen(false); }}
                     className="flex items-baseline gap-5 py-6 group"
                     initial={{ opacity: 0, x: -20 }}
@@ -236,6 +243,7 @@ const Nav = () => {
                     transition={{ delay: i * 0.06, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <span
+                      aria-hidden="true"
                       className="eyebrow"
                       style={{ color: "rgba(143,140,153,0.5)", fontSize: 11, lineHeight: 1 }}
                     >
