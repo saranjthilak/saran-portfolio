@@ -47,6 +47,11 @@ const AboutSection = () => {
                 <img
                   src="/images/profile.png"
                   alt="Saran Jaya Thilak"
+                  width={1128}
+                  height={1504}
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
                   className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-[1.01] group-hover:scale-105"
                 />
                 {/* Duotone gradient overlay — fades to full color on hover */}
