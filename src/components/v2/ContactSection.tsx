@@ -100,6 +100,8 @@ const ContactSection = () => {
             <button
               type="button"
               onClick={() => setShowForm((v) => !v)}
+              aria-expanded={showForm}
+              aria-controls={showForm ? "contact-message-form" : undefined}
               className="btn-ghost"
             >
               <Send className="w-4 h-4" />
@@ -112,6 +114,8 @@ const ContactSection = () => {
         <AnimatePresence>
           {showForm && (
             <motion.form
+              id="contact-message-form"
+              aria-labelledby="contact-message-heading"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
@@ -119,7 +123,7 @@ const ContactSection = () => {
               className="panel mt-10 w-full max-w-xl p-6 sm:p-8 text-left space-y-4"
             >
               <div className="flex items-center justify-between">
-                <span className="eyebrow">Direct Message</span>
+                <span id="contact-message-heading" className="eyebrow">Direct Message</span>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
@@ -132,6 +136,9 @@ const ContactSection = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input
                   type="text"
+                  name="name"
+                  autoComplete="name"
+                  aria-label="Your name"
                   placeholder="Your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -140,6 +147,9 @@ const ContactSection = () => {
                 />
                 <input
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  aria-label="Your email"
                   placeholder="Your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -148,6 +158,8 @@ const ContactSection = () => {
                 />
               </div>
               <textarea
+                name="message"
+                aria-label="Your message"
                 rows={4}
                 placeholder="Tell me about your project or role..."
                 value={message}
